@@ -115,6 +115,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Extras")
 	bool bSpawnRoadsidePlaces = true;
 
+	/** Detalles chilenos junto a la ruta: animitas con velas y afiches «SE BUSCA: quiltro canela». */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Decor")
+	bool bSpawnDecor = true;
+
+	/** Cada cuantos metros va un afiche (y una animita cada 2 afiches). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Decor", meta = (ClampMin = "200", Units = "m"))
+	float DecorSpacingM = 450.f;
+
 	/** Posicion de la bencinera y del restaurante a lo largo de la ruta [0,1]. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Extras", meta = (ClampMin = "0", ClampMax = "1"))
 	float GasStationAt01 = 0.30f;
@@ -263,6 +271,7 @@ private:
 	void BuildTerrain(const TArray<FRouteSample>& Samples);
 	void TeleportPlayerToStart();
 	void SpawnRoadsidePlaces();
+	void SpawnDecor();
 	void SpawnTraffic();
 	void UpdateTraffic();
 	void RespawnCarAhead(ATrafficCar* Car);

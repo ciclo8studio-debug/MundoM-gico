@@ -18,6 +18,7 @@
 #include "Contracts/DeliveryZone.h"
 #include "Contracts/WeatherDirector.h"
 #include "World/BlacklineGuardPost.h"
+#include "Core/BlacklineShapes.h"
 #include "Engine/GameInstance.h"
 #include "Blueprint/UserWidget.h"
 #include "UI/BlacklineMinimapWidget.h"
@@ -214,6 +215,10 @@ void AChileRouteActor::BeginPlay()
 				}
 			}
 		}
+		if (bSpawnDecor)
+		{
+			SpawnDecor();
+		}
 		if (bSpawnRoadsidePlaces)
 		{
 			SpawnRoadsidePlaces();
@@ -293,6 +298,53 @@ void AChileRouteActor::GetTrafficLocations(TArray<FVector>& Out) const
 			Out.Add(Car->GetActorLocation());
 		}
 	}
+}
+
+void AChileRouteActor::SpawnDecor()
+{
+	using namespace BlacklineShapes;
+	if (!Route || RouteLengthCm < 20000.f)
+	{
+		return;
+	}
+	const FTransform Inv = GetActorTransform().Inverse();
+	const float Side = LaneWidthCm + ShoulderWidthCm + 180.f;
+	const float Step = DecorSpacingM * 100.f;
+	int32 Index = 0;
+	int32 Posters = 0;
+	int32 Shrines = 0;
+	for (float D = 3000.f; D < RouteLengthCm - 3000.f; D += Step, ++Index)
+	{
+		const bool bRight = (Index % 2 == 0);
+		FVector Pos;
+		FRotator Rot;
+		GetPointAtDistance(D, bRight ? Side : -Side, Pos, Rot);
+		const FVector L = Inv.TransformPosition(Pos);
+		const FRotator R = (Inv.GetRotation() * Rot.Quaternion()).Rotator();
+		USceneComponent* Root = GetRootComponent();
+
+		if (Index % 3 == 2)
+		{
+			// Animita: casita blanca con techo azul y velas.
+			Add(this, Root, EShape::Cube, L + FVector(0, 0, 28.f), R, FVector(0.7f, 0.7f, 0.56f), FLinearColor(0.85f, 0.85f, 0.82f));
+			Add(this, Root, EShape::Cone, L + FVector(0, 0, 86.f), R, FVector(0.95f, 0.95f, 0.4f), FLinearColor(0.1f, 0.2f, 0.55f));
+			Add(this, Root, EShape::Cylinder, L + R.RotateVector(FVector(36.f, -14.f, 12.f)), R, FVector(0.05f, 0.05f, 0.12f), FLinearColor(0.95f, 0.35f, 0.1f));
+			Add(this, Root, EShape::Cylinder, L + R.RotateVector(FVector(36.f, 0.f, 12.f)), R, FVector(0.05f, 0.05f, 0.14f), FLinearColor(0.95f, 0.8f, 0.2f));
+			Add(this, Root, EShape::Cylinder, L + R.RotateVector(FVector(36.f, 14.f, 12.f)), R, FVector(0.05f, 0.05f, 0.12f), FLinearColor(0.95f, 0.35f, 0.1f));
+			++Shrines;
+		}
+		else
+		{
+			// Poste con el afiche «SE BUSCA: quiltro canela» (panel claro, mas gastado a medida que avanza la ruta).
+			const float Age = FMath::Clamp(D / RouteLengthCm, 0.f, 1.f);
+			const FLinearColor Paper = FMath::Lerp(FLinearColor(0.9f, 0.88f, 0.75f), FLinearColor(0.5f, 0.45f, 0.35f), Age);
+			Add(this, Root, EShape::Cylinder, L + FVector(0, 0, 110.f), R, FVector(0.07f, 0.07f, 2.2f), FLinearColor(0.12f, 0.1f, 0.08f));
+			Add(this, Root, EShape::Cube, L + R.RotateVector(FVector(-8.f, 0.f, 190.f)), R, FVector(0.02f, 0.7f, 0.95f), Paper);
+			Add(this, Root, EShape::Sphere, L + R.RotateVector(FVector(-10.f, 0.f, 200.f)), R, FVector(0.02f, 0.22f, 0.22f), FLinearColor(0.75f, 0.45f, 0.15f)); // el quiltro canela, como mancha
+			++Posters;
+		}
+	}
+	UE_LOG(LogBlackline, Log, TEXT("ChileRoute: decoracion chilena: %d afiches y %d animitas."), Posters, Shrines);
 }
 
 void AChileRouteActor::SpawnRoadsidePlaces()

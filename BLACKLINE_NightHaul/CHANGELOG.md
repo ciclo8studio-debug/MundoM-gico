@@ -1,6 +1,9 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-25 — v0.1.29
+- **Toque chileno en la ruta** (`SpawnDecor`, interruptor `bSpawnDecor`): postes con el afiche «SE BUSCA: quiltro canela» (se gasta a lo largo de la ruta) y animitas con techo azul y velas, a ambos lados cada ~450 m. Formas básicas; cuesta unos 40 componentes por zona.
+
 ### 2026-11-25 — v0.1.28 (persecución y finales)
 - **La persecución nunca terminaba** (causa del «llegué al final y no pasó nada»): empezaba con «el jugador es visible» en true y nada lo bajaba, así que no enfriaba, no pasaba a búsqueda y bloqueaba la entrega para siempre. Ahora la visibilidad la deciden las patrullas (cono y línea de vista) y se pierde a las patrullas escapando.
 - **Las patrullas ahora sí persiguen:** avanzan con movimiento propio (74 km/h, siguiendo el suelo con un trazo) y giran hacia el furgón; antes usaban CharacterMovement sin NavMesh y no se movían.
