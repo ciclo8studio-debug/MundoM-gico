@@ -358,6 +358,7 @@ void ABlacklineVanPawn::OnBrake(const FInputActionValue& Value)
 
 void ABlacklineVanPawn::FreezeForEnding()
 {
+	bHudLocked = true;
 	bHandbrakeHeld = true;
 	if (UChaosWheeledVehicleMovementComponent* Move = GetChaosMovement())
 	{
@@ -986,6 +987,10 @@ void ABlacklineVanPawn::SetActiveInteractable(ARoadsidePOI* POI)
 
 void ABlacklineVanPawn::ShowHudMessage(const FText& Text, float Seconds)
 {
+	if (bHudLocked)
+	{
+		return; // en un final no se pisa el texto con otros avisos
+	}
 	HudMessage = Text;
 	HudMessageExpire = GetWorld() ? GetWorld()->GetTimeSeconds() + Seconds : 0.0;
 }

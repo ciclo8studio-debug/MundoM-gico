@@ -380,7 +380,7 @@ void AChileRouteActor::UpdateTraffic()
 		Car->SetActorLocationAndRotation(Pos + FVector(0, 0, 60.f), Rot, false, nullptr, ETeleportType::None);
 
 		// Choque: cerca en planta y a la misma altura. Frena al furgon, dana la carga y la banda pierde paciencia.
-		if (TrafficHitCooldown <= 0.f)
+		if (TrafficHitCooldown <= 0.f && !bEndingShown)
 		{
 			ABlacklineVanPawn* HitVan = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0));
 			// En el marco del auto: choque real solo si se solapan las cajas (largo ~460, ancho ~200), no al cruzarse en carriles vecinos.
@@ -874,6 +874,10 @@ void AChileRouteActor::ScheduleNewRun()
 	if (ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0)))
 	{
 		Van->FreezeForEnding();
+	}
+	if (UPursuitDirectorSubsystem* Pursuit = UPursuitDirectorSubsystem::Get(this))
+	{
+		Pursuit->StopPursuit(); // sin sirena ni patrullas durante el final
 	}
 	if (bCampaignMode)
 	{

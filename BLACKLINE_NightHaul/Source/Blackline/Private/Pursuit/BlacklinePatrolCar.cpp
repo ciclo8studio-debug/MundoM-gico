@@ -9,6 +9,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Pursuit/PursuitDirectorSubsystem.h"
+#include "Pursuit/PursuitSettings.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -72,6 +73,7 @@ void ABlacklinePatrolCar::BeginPlay()
 		Move->BrakingDecelerationWalking = AccelerationCmPerSec2;
 		Move->bOrientRotationToMovement = true;
 		Move->RotationRate = FRotator(0.f, TurnRateDegPerSec, 0.f);
+		Move->DisableMovement(); // el avance lo hace ChaseTick
 	}
 	bUseControllerRotationYaw = false;
 
@@ -80,7 +82,7 @@ void ABlacklinePatrolCar::BeginPlay()
 	// Persecucion propia (sin NavMesh: el terreno es generado). El director decide el estado; la patrulla va hacia el jugador.
 	if (UWorld* World = GetWorld())
 	{
-		World->GetTimerManager().SetTimer(ChaseTimer, this, &ABlacklinePatrolCar::ChaseTick, 0.1f, true);
+		World->GetTimerManager().SetTimer(ChaseTimer, this, &ABlacklinePatrolCar::ChaseTick, 0.05f, true);
 	}
 }
 
@@ -98,7 +100,24 @@ void ABlacklinePatrolCar::ChaseTick()
 	{
 		return; // ya esta encima: no empujar
 	}
-	AddMovementInput(Dir.GetSafeNormal(), 1.f);
+	// Movimiento propio (sin CharacterMovement ni NavMesh): avanza hacia el jugador y sigue el suelo con un trazo vertical.
+	const float Dt = 0.05f;
+	const FVector Heading = Dir.GetSafeNormal();
+	FVector NewLoc = GetActorLocation() + Heading * MaxSpeedCmPerSec * Dt;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(PatrolGround), false);
+	Params.AddIgnoredActor(this);
+	Params.AddIgnoredActor(Target);
+	FHitResult Ground;
+	if (GetWorld()->LineTraceSingleByChannel(Ground, NewLoc + FVector(0, 0, 3000.f), NewLoc - FVector(0, 0, 3000.f), UPursuitSettings::Get()->SightTraceChannel, Params))
+	{
+		NewLoc.Z = Ground.ImpactPoint.Z + GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 10.f;
+	}
+	const FRotator Facing(0.f, Heading.Rotation().Yaw, 0.f);
+	SetActorLocationAndRotation(NewLoc, Facing, false, nullptr, ETeleportType::None);
+	if (AController* C = GetController())
+	{
+		C->SetControlRotation(Facing); // la vision del director usa esta rotacion
+	}
 }
 
 void ABlacklinePatrolCar::EndPlay(const EEndPlayReason::Type EndPlayReason)

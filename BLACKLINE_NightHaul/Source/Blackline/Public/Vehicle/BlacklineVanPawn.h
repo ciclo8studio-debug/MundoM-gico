@@ -374,6 +374,7 @@ private:
 	bool bOutOfFuelWarned = false;
 	TWeakObjectPtr<ARoadsidePOI> ActivePOI;
 	FText HudMessage;
+	bool bHudLocked = false;
 	double HudMessageExpire = 0.0;
 	float CockpitLookYaw = 0.f;
 	float CockpitLookPitch = 0.f;

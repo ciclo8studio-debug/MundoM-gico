@@ -99,7 +99,9 @@ void UPursuitDirectorSubsystem::StartPursuit(AActor* InTarget, int32 Level)
 
 	Target = InTarget;
 	Heat01 = ActiveConfig.InitialHeat01;
-	bReportedVisible = true;
+	// Antes empezaba en true y nada lo bajaba: la persecucion nunca enfriaba, no terminaba y bloqueaba la entrega.
+	// Ahora la ven las patrullas (cono y linea de vista); LoseSightGraceSeconds da el margen inicial.
+	bReportedVisible = false;
 	LastSeenTime = World->GetTimeSeconds();
 	LastKnownTargetLocation = InTarget->GetActorLocation();
 	LastOrderTime = -1000.0f;

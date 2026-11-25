@@ -11,7 +11,10 @@ Leyenda: ✅ hecho · 🔄 en curso · ⬜ pendiente · ⚠️ riesgo/bloqueo
 | Furgón: física, 165 km/h, mando PS4, combustible, volcado | ✅ | Carrocería de plantilla (placeholder) |
 | Historia (Pancito y La Cofradía): briefings, bienestar, plazo, pruebas de vida, finales | ✅ | Como mensajes en pantalla |
 | Bencinera, restaurante, tráfico en contra, minimapa, panel de encargo | ✅ | Probados en pantalla |
-| Retén con manifiesto automático, veredictos, patrullas | 🔄 | En build v0.1.20; sin probar en pantalla |
+| Retén con manifiesto automático, veredictos, patrullas | 🔄 | Probado v0.1.27: la persecución no terminaba y las patrullas no se movían. Corregido en v0.1.28; sin probar |
+| Volcado, caída bajo el mundo, choque con autos | ✅ | Teletransporte verificado en log (v0.1.25) |
+| Pausa (Esc), final fijo en pantalla, ENTER para nueva partida | 🔄 | v0.1.27–0.1.28; sin probar |
+| Build Shipping y ZIP de testers | ✅ | `scripts/Empaquetar_Shipping.ps1`; ZIP v0.1.27 de 0,25 GB |
 | Teclas de motor, luces, inhibidor y volver a la carretera | 🔄 | En build v0.1.20 |
 | Arresto (reglas del acta) | 🔄 | En build v0.1.22; sin probar en pantalla |
 | Decisión de avisar a la policía (P / Círculo) y final de la ley | 🔄 | v0.1.24, sin compilar |
