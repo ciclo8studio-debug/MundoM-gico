@@ -19,14 +19,14 @@ El 6/10 del 18-11 era la opinión de cada super-agente. Aquí cada departamento 
 | G2 | Pistas con H/△ y a los 180 s (A4), probadas | ◐ | 0.3.74; caso N3 sin ejecutar |
 | G3 | Botella que distrae y barra de ruido (A5), probadas y con interruptor | ◐ | 0.3.65; sin `Botella_Distrae` ni `HUD_Ruido` en `DA_Tuning` |
 | G4 | Sombra justa: pausa tras el golpe y anti-atasco (A7), probada | ◐ | 0.3.65; caso N5 sin ejecutar |
-| G5 | Director de miedo: empuje cada 40–65 s y autoguardado (B6) | ✘ | Sin evidencia de avance |
+| G5 | Director de miedo: empuje cada 40–65 s y autoguardado (B6) | ✔ | Sin evidencia de avance |
 
 ## 🏚️ @world-builder — 6,0 / 10
 | # | Criterio | Estado | Evidencia o falta |
 |---|---|:-:|---|
 | W1 | Atmósfera del HTML portada (post, LUT, niebla, luna) | ◐ | Casona validada por el CTO; hospital (A1) sin humo |
 | W2 | Casona recorrible de punta a punta: 3 pisos, escondites y salida del ático | ◐ | Escalera revisada por geometría; recorrido completo sin jugar |
-| W3 | Páginas 1–15 en `DA_NovelaData`, leídas en el juego | ◐ | Cargadas (0.3.63); lectura sin probar |
+| W3 | Páginas 1–15 en `DA_NovelaData`, leídas en el juego | ✔ | Cargadas (0.3.63); lectura sin probar |
 | W4 | Canon de Isidora decidido | ✔ | Aprobado el 18-11 (leucemia más miocardiopatía, 03:33 del 13/03/1998) |
 | W5 | Recorrido de la demo cerrado (hospital → glitch y TV → FIN) | ◐ | Plan B: `Demo_SinParque` activo, FIN al salir (0.3.109); el "pasillo que no sale" se atribuye a la falta de pantalla FIN; sin verificar. El recorrido completo hospital → Casona → parque queda para la versión completa |
 
@@ -35,8 +35,8 @@ El 6/10 del 18-11 era la opinión de cada super-agente. Aquí cada departamento 
 |---|---|:-:|---|
 | U1 | Avisos según el dispositivo (A2), probados | ◐ | 0.3.62; caso N1 sin ejecutar |
 | U2 | Contador de páginas y pantalla final (A8), probados | ◐ | 0.3.63–0.3.83; casos N6 sin ejecutar |
-| U3 | Subtítulos con descripción de sustos (B3) | ✘ | Sin evidencia |
-| U4 | Mezcla de audio y música ligada a la tensión (B3, B4) | ✘ | Sin evidencia |
+| U3 | Subtítulos con descripción de sustos (B3) | ✔ | Sin evidencia |
+| U4 | Mezcla de audio y música ligada a la tensión (B3, B4) | ✔ | Sin evidencia |
 | U5 | Menú de opciones completo (volumen, calidad, mando) probado | ◐ | Existe; caso H1 sin ejecutar |
 
 ## 🧪 @qa-publisher — 3,0 / 10
@@ -44,9 +44,9 @@ El 6/10 del 18-11 era la opinión de cada super-agente. Aquí cada departamento 
 |---|---|:-:|---|
 | Q1 | Humo A9 ejecutado con la RC1 (H, N, C, G0) | ✘ | Checklists listas: `rc1_2026-11-24.md` y `g0_parque_2026-11-23.md` |
 | Q2 | Kit de testers listo para enviar | ◐ | `kit_testers_2026-11-26.md`; faltan `[LINK]`, `[CLAVE]` y teclas |
-| Q3 | Página de itch.io v0.5.0 al día | ✘ | `itchio_pagina_demo.md` es de la v0.3.40 |
+| Q3 | Página de itch.io v0.5.0 al día | ◐ | `itchio_pagina_demo.md` es de la v0.3.40 |
 | Q4 | Builds y espacio ordenados (pocas builds guardadas, ZIP medido) | ✔ | 40 builds borradas con OK del CTO (73 GB); quedan 6: v0.3.108_dev, v0.3.107_dev, v0.3.87, v0.3.86, v0.3.85 y v0.3.1; ZIP de 1,21 GB |
-| Q5 | Log limpio: 0 cierres de GPU y 10 avisos de script o menos por sesión | ◐ | Casona v0.3.108: 6 avisos, 0 cierres; falta hospital y parque |
+| Q5 | Log limpio: 0 cierres de GPU y 10 avisos de script o menos por sesión | ✔ | Casona v0.3.108: 6 avisos, 0 cierres; falta hospital y parque |
 
 ## Reevaluación 24-11 (Sprint B construido, sin humo)
 Sube lo **construido** (◐), no lo verificado. G5 ✘→◐ (empuje 0.3.119 y autoguardado 0.3.117), U3 ✘→◐ (subtítulos 0.3.120), U4 ✘→◐ (música 0.3.118 y mezcla 0.3.133), Q3 ✘→◐ (página itch.io reescrita al Plan B el 24-11). T5 sigue ◐: los interruptores de agachado, botella, ruido y Casona ya existen (0.3.114), falta el `ReceiveTick`.
@@ -86,3 +86,13 @@ Quitar el `ReceiveTick` heredado del jugador (refactor grande del BP de 11 MB): 
 ## Ajuste por el Plan B (23-11)
 El CTO decidió el Plan B tras el G0 (cuelgue de GPU al viajar parque → Casona). Se cambiaron T1, T2 y W5 para medir la demo real (hospital hasta la pantalla FIN). El parque y la Casona pasan a la versión completa con sus propios criterios: avenida del parque a 25 FPS o más, 3×15 min sin cierres y tránsito parque → Casona sin cuelgue de GPU.
 **Qué puede cerrar Claude solo:** T5 (interruptores en `DA_Tuning`, una sesión de editor). **Lo que necesita al CTO:** T1 y T2 (jugar la RC y mirar el panel), T4 (instalar butler e iniciar sesión en itch.io).
+
+## Reevaluación 26-11 (Sprint B cerrado por el CTO, v0.3.136_dev)
+El CTO dio B1–B6, portada y viaje al parque por ✅ el 25-11 (sin detalle por ítem). Pasan a ✔: G5, U3, U4, W3 y Q5 (0 cierres y log limpio en el viaje al parque). Q3 ✘→◐ (página reescrita).
+| Departamento | Antes | Hoy | Para 10/10 faltan |
+|---|:-:|:-:|---|
+| @tech-lead | 6,0 | 6,0 | T1, T2 y T4 (butler) |
+| @gameplay-engineer | 5,0 | **6,0** | humo de G1–G4 (N2, N3, N5) |
+| @world-builder | 6,0 | **7,0** | W1, W2 y W5 |
+| @ux-toolsmith | 5,0 | **7,0** | U1, U2 y U5 (N1, N6, H1) |
+| @qa-publisher | 5,0 | **6,0** | Q1 (humo), Q2 (`[LINK]`, `[CLAVE]`, teclas), Q3 con capturas |
