@@ -21,6 +21,10 @@ ABlacklinePatrolCar::ABlacklinePatrolCar()
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
 	GetCapsuleComponent()->InitCapsuleSize(120.f, 90.f);
+	// La patrulla se mueve a mano (sin fisica): si bloqueara al furgon lo lanzaria por los aires. Solo se solapan.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Overlap);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Overlap);
 	if (GetMesh())
 	{
 		GetMesh()->SetVisibility(false); // el cuerpo visible es BodyMesh

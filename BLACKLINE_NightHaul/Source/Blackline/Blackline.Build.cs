@@ -22,7 +22,9 @@ public class Blackline : ModuleRules
 			"Slate",
 			"SlateCore",
 			"DeveloperSettings",
-			"ProceduralMeshComponent"
+			"ProceduralMeshComponent",
+			"MediaAssets",
+			"Media"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

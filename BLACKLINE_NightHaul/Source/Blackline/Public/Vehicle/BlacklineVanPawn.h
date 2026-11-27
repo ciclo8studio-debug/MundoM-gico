@@ -12,6 +12,7 @@ class ARoadsidePOI;
 class UBlacklineProceduralAudio;
 class UBlacklineCabinComponent;
 class UBlacklineRainComponent;
+class UBlacklineVehicleProfile;
 class USpringArmComponent;
 class USpotLightComponent;
 class UCargoSimulationComponent;
@@ -123,6 +124,15 @@ public:
 	/** R / Select: volver a la carretera. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Blackline|Input")
 	TObjectPtr<UInputAction> IA_Recover;
+
+	// ---- Perfil de vehiculo ----
+	/** Perfil de fisica y camara. Vacio = valores de furgon del constructor (comportamiento anterior). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Blackline|Profile")
+	TObjectPtr<UBlacklineVehicleProfile> Profile;
+
+	/** Aplica el perfil al motor, la caja, la masa y la camara. Se llama en BeginPlay; tambien sirve para cambiar de vehiculo. */
+	UFUNCTION(BlueprintCallable, Category = "Blackline|Profile")
+	void ApplyVehicleProfile(UBlacklineVehicleProfile* NewProfile);
 
 	// ---- Tuning ----
 	/** Duracion de la transicion cockpit <-> chase (s). */
@@ -340,6 +350,10 @@ private:
 	// Traccion / terreno
 	void ApplyDriveConfig();
 	void RecomputeSurfaceFriction();
+	bool bBeginPlayDone = false;
+	float ProfileRearGripScale = 1.f;
+	float ProfileHandbrakeRearGripScale = 1.f;
+	float ProfileSteerScale = 1.f;
 	void CacheBaseWheelFriction();
 
 	// Dash

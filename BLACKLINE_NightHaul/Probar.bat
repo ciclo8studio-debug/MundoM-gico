@@ -24,10 +24,11 @@ echo   1. Liviano   (720p, sin Lumen, sombras medias)
 echo   2. Muy liviano (720p, calidad baja, 60%% resolucion)
 echo   3. Como en el proyecto (para comparar)
 echo   4. Abrir carpeta de logs
+echo   (abre el circuito rectangular con el buggy; la ruta recta ya no es la de prueba)
 echo   0. Salir
 echo ----------------------------------------------
 set /p OP="Elige una opcion: "
-set "BASE=-dx11 -windowed -ResX=1280 -ResY=720 -log -nosplash"
+set "BASE=-dx11 -windowed -ResX=1280 -ResY=720 -log -nosplash -zone=5 -vehicle=buggy"
 set "LIVIANO=-dpcvars=r.RayTracing.Enable=0,r.DynamicGlobalIlluminationMethod=0,r.ReflectionMethod=2,r.Shadow.Virtual.Enable=0"
 if "%OP%"=="0" exit /b 0
 if "%OP%"=="1" start "" "%EXE%" %BASE% %LIVIANO% -ExecCmds="stat fps,sg.ShadowQuality 1,sg.PostProcessQuality 1,sg.EffectsQuality 1,r.ScreenPercentage 75" & goto menu

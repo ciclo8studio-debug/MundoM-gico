@@ -9,6 +9,11 @@
 #include "Components/StaticMeshComponent.h"
 #include "Cargo/CargoSimulationComponent.h"
 #include "Terrain/TerrainModifierVolume.h"
+#include "Data/BlacklineVehicleProfile.h"
+#include "Contracts/BlacklineContractSubsystem.h"
+#include "Engine/GameInstance.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Pursuit/PursuitDirectorSubsystem.h"
 
 #include "Camera/CameraComponent.h"
@@ -163,6 +168,20 @@ void ABlacklineVanPawn::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// Prueba sin asset: -vehicle=buggy usa el perfil de ejemplo en C++.
+	if (!Profile)
+	{
+		FString VehicleArg;
+		if (FParse::Value(FCommandLine::Get(), TEXT("-vehicle="), VehicleArg))
+		{
+			Profile = UBlacklineVehicleProfile::CreateByName(this, FName(*VehicleArg));
+		}
+	}
+	if (Profile)
+	{
+		ApplyVehicleProfile(Profile);
+	}
+
 	// IMC (tambien se reintenta en NotifyControllerChanged por si la posesion llega despues).
 	RegisterIMC();
 
@@ -203,6 +222,7 @@ void ABlacklineVanPawn::BeginPlay()
 	GetWorldTimerManager().SetTimer(SpeedSampleTimer, this, &ABlacklineVanPawn::SampleSpeed, SpeedSampleIntervalSec, true);
 
 	NotifyPursuitEngineAndLights();
+	bBeginPlayDone = true;
 }
 
 void ABlacklineVanPawn::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -344,7 +364,7 @@ void ABlacklineVanPawn::OnSteer(const FInputActionValue& Value)
 {
 	if (UChaosWheeledVehicleMovementComponent* Move = GetChaosMovement())
 	{
-		Move->SetSteeringInput(FMath::Clamp(Value.Get<float>(), -1.f, 1.f));
+		Move->SetSteeringInput(FMath::Clamp(Value.Get<float>() * ProfileSteerScale, -1.f, 1.f));
 	}
 }
 
@@ -379,11 +399,19 @@ void ABlacklineVanPawn::OnHandbrakeStarted(const FInputActionValue&)
 	{
 		Move->SetHandbrakeInput(true);
 	}
+	if (!FMath::IsNearlyEqual(ProfileHandbrakeRearGripScale, 1.f))
+	{
+		RecomputeSurfaceFriction();
+	}
 }
 
 void ABlacklineVanPawn::OnHandbrakeCompleted(const FInputActionValue&)
 {
 	bHandbrakeHeld = false;
+	if (!FMath::IsNearlyEqual(ProfileHandbrakeRearGripScale, 1.f))
+	{
+		RecomputeSurfaceFriction();
+	}
 	if (UChaosWheeledVehicleMovementComponent* Move = GetChaosMovement())
 	{
 		// Con el motor apagado el freno de mano queda puesto.
@@ -582,6 +610,68 @@ void ABlacklineVanPawn::SetDriveMode(EDriveMode NewMode)
 	OnDriveModeChanged.Broadcast(DriveMode);
 }
 
+void ABlacklineVanPawn::ApplyVehicleProfile(UBlacklineVehicleProfile* NewProfile)
+{
+	if (!NewProfile)
+	{
+		return;
+	}
+	Profile = NewProfile;
+
+	if (UChaosWheeledVehicleMovementComponent* Move = GetChaosMovement())
+	{
+		Move->Mass = NewProfile->MassKg;
+		if (USkeletalMeshComponent* Body = GetMesh())
+		{
+			// Cambio en caliente: el cuerpo fisico ya existe y no relee Move->Mass.
+			Body->SetMassOverrideInKg(NAME_None, NewProfile->MassKg, true);
+		}
+		Move->EngineSetup.MaxTorque = NewProfile->MaxTorque;
+		Move->EngineSetup.MaxRPM = NewProfile->MaxRPM;
+		Move->EngineSetup.EngineIdleRPM = NewProfile->IdleRPM;
+		Move->EngineSetup.EngineBrakeEffect = NewProfile->EngineBrakeEffect;
+
+		// La curva del constructor esta en RPM reales: se reescala al nuevo MaxRPM.
+		if (FRichCurve* Curve = Move->EngineSetup.TorqueCurve.GetRichCurve())
+		{
+			static const float Points[][2] = {
+				{0.f, 0.43f}, {0.167f, 0.62f}, {0.25f, 0.81f}, {0.375f, 1.0f},
+				{0.52f, 1.0f}, {0.667f, 0.93f}, {0.833f, 0.74f}, {1.0f, 0.48f} };
+			Curve->Reset();
+			for (const float(&P)[2] : Points)
+			{
+				const FKeyHandle H = Curve->AddKey(P[0] * NewProfile->MaxRPM, P[1]);
+				Curve->SetKeyInterpMode(H, RCIM_Cubic);
+			}
+		}
+
+		Move->TransmissionSetup.ChangeUpRPM = NewProfile->ChangeUpRPM;
+		Move->TransmissionSetup.ChangeDownRPM = NewProfile->ChangeDownRPM;
+		Move->TransmissionSetup.FinalRatio = NewProfile->FinalRatio;
+		if (NewProfile->ForwardGearRatios.Num() > 0)
+		{
+			Move->TransmissionSetup.ForwardGearRatios = NewProfile->ForwardGearRatios;
+		}
+		// Cambio en caliente: Chaos copia motor y caja al crear la fisica (no hay Update*Setup en 5.8), asi que se recrea.
+		if (bBeginPlayDone && Move->IsPhysicsStateCreated())
+		{
+			Move->RecreatePhysicsState();
+		}
+	}
+
+	ProfileRearGripScale = NewProfile->RearGripScale;
+	ProfileHandbrakeRearGripScale = NewProfile->HandbrakeRearGripScale;
+	ProfileSteerScale = NewProfile->SteerInputScale;
+
+	CockpitCamera->SetRelativeLocation(NewProfile->CockpitCameraOffset);
+	ChaseArm->TargetArmLength = NewProfile->ChaseArmLength;
+	ChaseArm->SocketOffset = NewProfile->ChaseSocketOffset;
+	ChaseArm->CameraLagSpeed = NewProfile->ChaseCameraLagSpeed;
+
+	UE_LOG(LogBlackline, Log, TEXT("Perfil de vehiculo aplicado: %s (masa %.0f kg)"),
+		*NewProfile->GetName(), NewProfile->MassKg);
+}
+
 void ABlacklineVanPawn::ApplyDriveConfig()
 {
 	UChaosWheeledVehicleMovementComponent* Move = GetChaosMovement();
@@ -673,7 +763,12 @@ void ABlacklineVanPawn::RecomputeSurfaceFriction()
 
 	for (int32 i = 0; i < Move->Wheels.Num(); ++i)
 	{
-		const float Base = BaseWheelFriction.IsValidIndex(i) ? BaseWheelFriction[i] : 1.f;
+		float Base = BaseWheelFriction.IsValidIndex(i) ? BaseWheelFriction[i] : 1.f;
+		const UChaosVehicleWheel* W = Move->Wheels[i];
+		if (W && W->AxleType == EAxleType::Rear)
+		{
+			Base *= ProfileRearGripScale * (bHandbrakeHeld ? ProfileHandbrakeRearGripScale : 1.f);
+		}
 		Move->SetWheelFrictionMultiplier(i, Base * Multiplier); // VERIFY-5.8: existencia/firma
 	}
 
@@ -936,6 +1031,19 @@ void ABlacklineVanPawn::OnMeshHit(UPrimitiveComponent* HitComp, AActor* OtherAct
 	}
 
 	DamageRatio01 = FMath::Clamp(DamageRatio01 + ImpactSpeedMs * DamagePerImpactMs, 0.f, 1.f);
+
+	// Regla del encargo: un choque fuerte resta segundos al plazo.
+	if (const UGameInstance* GI = GetGameInstance())
+	{
+		if (UBlacklineContractSubsystem* Contracts = GI->GetSubsystem<UBlacklineContractSubsystem>())
+		{
+			const float Lost = Contracts->ApplyCollisionPenalty();
+			if (Lost > 0.f)
+			{
+				ShowHudMessage(FText::FromString(FString::Printf(TEXT("CHOQUE  -%.0f s"), Lost)), 2.f);
+			}
+		}
+	}
 
 	if (Cargo)
 	{

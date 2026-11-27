@@ -105,4 +105,21 @@ struct BLACKLINE_API FBlacklineContractRow : public FTableRowBase
 	/** Mecanica destacada del encargo (nota de diseno / pista para el HUD de la tablet). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Contract")
 	FText DesignNote;
+
+	// ---- Reglas dinamicas (modalidad circuito). 0 = la regla no aplica en este encargo. ----
+	/** Velocidad minima (km/h). Por debajo, el plazo corre mas rapido (salvo dentro del circulo de entrega). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Contract|Rules", meta = (ClampMin = "0", Units = "km/h"))
+	float MinSpeedKmh = 0.f;
+
+	/** Cuantas veces mas rapido corre el plazo bajo la velocidad minima (2 = el doble). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Contract|Rules", meta = (ClampMin = "1"))
+	float LowSpeedDrainScale = 2.f;
+
+	/** Segundos que se restan al plazo por cada choque fuerte. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Contract|Rules", meta = (ClampMin = "0", Units = "s"))
+	float CollisionTimePenaltySec = 0.f;
+
+	/** Velocidad bajo la cual cuenta como detenido al entregar (0 = la de la zona). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Contract|Rules", meta = (ClampMin = "0", Units = "km/h"))
+	float DeliveryStopSpeedKmh = 0.f;
 };

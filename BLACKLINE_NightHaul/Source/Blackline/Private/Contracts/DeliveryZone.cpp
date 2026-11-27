@@ -7,6 +7,7 @@
 #include "Pursuit/PursuitDirectorSubsystem.h"
 #include "TimerManager.h"
 #include "Vehicle/BlacklineVanPawn.h"
+#include "Data/BlacklineVehicleProfile.h"
 
 #define LOCTEXT_NAMESPACE "BlacklineDelivery"
 
@@ -43,6 +44,16 @@ void ADeliveryZone::OnZoneBeginOverlap(UPrimitiveComponent*, AActor* OtherActor,
 	}
 	Van = Candidate;
 	StoppedSeconds = 0.f;
+	if (const UWorld* W = GetWorld())
+	{
+		if (UGameInstance* GI = W->GetGameInstance())
+		{
+			if (UBlacklineContractSubsystem* C = GI->GetSubsystem<UBlacklineContractSubsystem>())
+			{
+				C->SetInDeliveryZone(true);
+			}
+		}
+	}
 	if (UWorld* World = GetWorld())
 	{
 		World->GetTimerManager().SetTimer(PollTimer, this, &ADeliveryZone::Poll, FMath::Max(0.05f, PollIntervalSeconds), true);
@@ -60,6 +71,16 @@ void ADeliveryZone::OnZoneEndOverlap(UPrimitiveComponent*, AActor* OtherActor, U
 
 void ADeliveryZone::StopPolling()
 {
+	if (const UWorld* W = GetWorld())
+	{
+		if (UGameInstance* GI = W->GetGameInstance())
+		{
+			if (UBlacklineContractSubsystem* C = GI->GetSubsystem<UBlacklineContractSubsystem>())
+			{
+				C->SetInDeliveryZone(false);
+			}
+		}
+	}
 	if (UWorld* World = GetWorld())
 	{
 		World->GetTimerManager().ClearTimer(PollTimer);
@@ -103,7 +124,19 @@ void ADeliveryZone::Poll()
 
 	if (bRequireStop)
 	{
-		if (Van->GetSpeedKmh() > StopSpeedKmh)
+		// Reglas por encargo y por vehiculo (con interruptor en Project Settings > Blackline Contracts).
+		float EffectiveStopKmh = StopSpeedKmh;
+		FBlacklineContractRow Row;
+		if (GetDefault<UBlacklineContractSettings>()->bEnableContractStopRule
+			&& Contracts->GetActiveRow(Row) && Row.DeliveryStopSpeedKmh > 0.f)
+		{
+			EffectiveStopKmh = Row.DeliveryStopSpeedKmh;
+		}
+		if (Van->Profile)
+		{
+			EffectiveStopKmh *= Van->Profile->DeliveryBrakeToleranceScale;
+		}
+		if (Van->GetSpeedKmh() > EffectiveStopKmh)
 		{
 			StoppedSeconds = 0.f;
 			return;
