@@ -3,6 +3,12 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `MAYOR.MENOR.PARCHE`.
 La versión del juego vive en `Config/DefaultGame.ini` → `ProjectVersion`.
 
+## [0.3.140] — 2026-11-27 · La noria gira sobre su eje y más luz en el parque (sin build probada)
+- **Prueba parcial de la `v0.3.139_dev` (Claude, abriendo directo `L_Puente`, ~2,1 GB de RAM libre):** `L_Puente` → `L_Parque` cargó en 3 s y el parque aguantó ~4,5 min sin `DEVICE_HUNG` ni `Fatal` (antes se colgaba a los 25 s). No incluye el hospital en memoria; falta la prueba completa del CTO con ≥ 4 GB libres.
+- **Noria (`ROT_Noria_Gira` y `ROT_Noria_Luces`, `BP_Giratorio`):** giraban con `RotationRate` yaw 180 °/s (eje vertical, desde el piso, como un carrusel). Ahora `pitch 6 / yaw 0 / roll 0`: giran sobre el eje de la rueda (Y), una vuelta por minuto. El pivote ya era el centro de la rueda (z 1500 = centro de `SM_Noria_Luces`). Para otra velocidad: `Giro.RotationRate.Pitch` en cada actor.
+- **Luz del parque:** al apagar el Lumen GI en 0.3.137 el parque perdió luz indirecta. `SkyLight_0` 0,3 → **0,9** y `DirectionalLight_0` (luna) 1,2 → **1,8**. Si queda quemado o muy plano, bajar esos dos valores.
+- Sin cambios en renderer global ni en `DA_Tuning`.
+
 ## [0.3.139] — 2026-11-27 · Cuelgue de GPU en el parque: niebla volumétrica apagada en `L_Parque` (sin build probada)
 - **Prueba del CTO con `v0.3.138_dev`:** el mapa puente funcionó (L_Puente → L_Parque, carga en 4,8 s) y la linterna se veía decente. 25 s después de entrar al parque, `DXGI_ERROR_DEVICE_HUNG`. Quedaban 333 MB de RAM libre (el juego usaba 1,9 GB de 7,9; Claude y otros ocupan el resto).
 - **Causa en el log:** breadcrumbs del RHI `VolumetricFog::ConservativeDepth → VolumetricFog → ComputeVolumetricFog`. `ParqueRecorte` ponía `r.VolumetricFog 0` pero la función de calidad lo devolvía a 1 medio segundo después (ya pasaba en 0.3.100: `-dpcvars` tampoco sirve). La niebla volumétrica es el cálculo que cuelga la iGPU.
