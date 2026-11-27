@@ -1,7 +1,7 @@
 # Kit de testers · RC1 de Mundo Mágico (privado, hacia el 26-11)
 
 **Para el CTO:** copia el mensaje de la sección 1 a cada tester (3 a 5 personas, al menos 2 con iGPU o notebook sin tarjeta dedicada). Respuesta en 48 h. Reemplaza a `formulario_testers.md` (13–15-11).
-**Antes de mandarlo:** completa `[LINK]`, `[CLAVE]` y `[VERSIÓN]` con la build RC1 que pase la prueba de humo (`auditoria/humo/rc1_final_2026-11-27.md`). **Plan B (23-11):** la demo es hospital más Acto 3, sin parque ni Casona (versión 0.3.109).
+**Antes de mandarlo:** completa `[LINK]` y `[CLAVE]` (versión 0.3.140; ZIP en `Build/zip/MundoMagico_v0.3.140.zip`, 1,21 GB) con la build RC1 que pase la prueba de humo (`auditoria/humo/rc1_final_2026-11-27.md`). **Plan B (23-11):** la demo es hospital más Acto 3, sin parque ni Casona (versión 0.3.109).
 
 ---
 
