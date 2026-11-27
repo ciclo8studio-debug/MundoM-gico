@@ -1,7 +1,7 @@
 # Kit de testers · RC1 de Mundo Mágico (privado, hacia el 26-11)
 
 **Para el CTO:** copia el mensaje de la sección 1 a cada tester (3 a 5 personas, al menos 2 con iGPU o notebook sin tarjeta dedicada). Respuesta en 48 h. Reemplaza a `formulario_testers.md` (13–15-11).
-**Antes de mandarlo:** completa `[LINK]`, `[CLAVE]` y `[VERSIÓN]` con la build RC1 que pase la prueba de humo (`auditoria/humo/rc1_2026-11-24.md`). **Plan B (23-11):** la demo es hospital más Acto 3, sin parque ni Casona (versión 0.3.109).
+**Antes de mandarlo:** completa `[LINK]`, `[CLAVE]` y `[VERSIÓN]` con la build RC1 que pase la prueba de humo (`auditoria/humo/rc1_final_2026-11-27.md`). **Plan B (23-11):** la demo es hospital más Acto 3, sin parque ni Casona (versión 0.3.109).
 
 ---
 
@@ -19,7 +19,7 @@ Hola. Gracias por probar **Mundo Mágico: Turno Nocturno**, un juego de terror q
 3. En **Configuración** deja la calidad en **Baja**. Si se ve muy lento, avísanos, no la subas.
 
 **Cómo se juega**
-- Teclado: WASD moverse, mouse mirar, **F** linterna, **E** interactuar o recoger, **Y** pista (con mando la pista sale sola si te atascas 3 minutos), **T** lanzar botella (R2 con mando). Agacharse y correr: `[CONFIRMAR TECLAS]`.
+- Teclado: WASD moverse, mouse mirar, **F** linterna, **E** interactuar o recoger, **Y** pista (con mando la pista sale sola si te atascas 3 minutos), **T** lanzar botella (R2 con mando). **Shift** correr, **C** agacharse (la C sale del mapa de entradas del proyecto; el CTO debe confirmarla jugando).
 - Control: ✕ saltar, □ interactuar o recoger, R2 lanzar botella.
 - Juega **de corrido 30 a 40 minutos**: el hospital y el pasillo de Urgencias, hasta la pantalla **FIN DE LA DEMO**. Esta versión termina ahí; el parque y la casona no están en la demo.
 - Si algo se cierra o se congela, vuelve a abrir el juego y sigue. **Continuar** retoma tu partida.
@@ -66,7 +66,7 @@ Cuando termines, responde las preguntas de abajo. Gracias.
 | Fecha | Hito |
 |---|---|
 | 24-11 | Congelar la Casona visual y armar la RC1 |
-| 25-11 | Humo A9 del CTO (`rc1_2026-11-24.md`) y decisión del G0 del parque |
+| 25-11 | Humo A9 del CTO (`rc1_final_2026-11-27.md`) y decisión del G0 del parque |
 | 26-11 | Envío a testers |
 | 28-11 | Respuestas y logs; triage 🔴 / 🟠 / 🟡 |
 | 3-12 | RC2 con las correcciones |
@@ -75,5 +75,5 @@ Cuando termines, responde las preguntas de abajo. Gracias.
 
 ## 5. Pendientes del kit
 - Probar en limpio el ZIP de la RC1 (descomprimir en otra carpeta y abrir) antes de enviarlo.
-- Confirmar las teclas de agacharse y correr (no están documentadas en el repo; revisar las acciones de Input del jugador) y ponerlas en la sección 1.
+- Confirmar jugando que **C** agacha (Shift correr ya está confirmado); ya están en la sección 1.
 - Decidir si se entrega la versión `_dev` (con panel de FPS) a los testers con iGPU; es más fácil medir, pero muestra números en pantalla.
