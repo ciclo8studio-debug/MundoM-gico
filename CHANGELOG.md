@@ -3,6 +3,16 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `MAYOR.MENOR.PARCHE`.
 La versión del juego vive en `Config/DefaultGame.ini` → `ProjectVersion`.
 
+## [0.3.141] — 2026-11-27 · Modo Post-Viaje contra el cuelgue de GPU (sin build probada)
+- **Hipótesis:** el cuelgue de 14–70 s tras cada viaje de mapa viene de poca RAM libre con la iGPU. El modo baja la presión justo en esa ventana, sin tocar el renderer (no es Perfil A) y sin Event Tick.
+- **`BP_GI_MundoMagico`:** funciones nuevas `PV_PreViaje` (GC + flush de streaming antes de abrir el nivel, restaura el pool), `PV_Llegada` (GC + flush, pool de texturas a `PostViaje_PoolMB` durante `PostViaje_PoolSeg`, cortina y registro), `PV_Resto(Tipo)` (segundos que faltan de respiro/etapa), `PV_Cortina`, `PV_Registrar` y `PV_RestaurarPool`. Solo actúa si `PV_PreViaje` corrió hace menos de 180 s (viaje real, no menú).
+- **Ganchos:** `WBP_Transicion.Paso` y `BP_Puente.Abrir` llaman a `PV_PreViaje` antes de `OpenLevel`; `BP_GestorNivel.EventBeginPlay` llama a `PV_Llegada`.
+- **Activación por etapas (timers, sin Tick):** `BP_AI_Sombra` y `BP_PayasoAcecho` retrasan su timer `PostViaje_RespiroSeg` (60 s); `BP_ThirdPersonCharacter.ActualizarLluvia` mantiene la lluvia apagada `PostViaje_EtapaSeg` (25 s). El payaso de persecución del final no se retrasa.
+- **Cortina:** reusa la pantalla de carga del HUD (`MostrarCarga`, 2,4 s) con línea de historia por nivel y las teclas F/E/Y/T.
+- **Registro:** líneas `[PostViaje] t=… dt_ms=…` en el log a 0,5/15/30/60 s. BP no expone la RAM libre: `memreport` (Development) deja en `Saved/Profiling/MemReports` la memoria física libre al inicio y a los 60 s.
+- **Interruptores nuevos en `DA_Tuning`** (todos true por defecto): `PostViaje_Activo`, `Viaje_LimpiezaPrevia`, `PostViaje_PoolBajo`, `PostViaje_PoolMB` (256), `PostViaje_PoolSeg` (60), `PostViaje_EtapaSeg` (25), `PostViaje_RespiroSeg` (60), `PostViaje_Cortina`, `PostViaje_Registro`. Con `PostViaje_Activo` en false todo vuelve al comportamiento anterior.
+- Pendiente: audio extra (música/ambiente) por etapas, y probar con ≥ 4 GB libres.
+
 ## [0.3.140] — 2026-11-27 · La noria gira sobre su eje y más luz en el parque (sin build probada)
 - **Prueba parcial de la `v0.3.139_dev` (Claude, abriendo directo `L_Puente`, ~2,1 GB de RAM libre):** `L_Puente` → `L_Parque` cargó en 3 s y el parque aguantó ~4,5 min sin `DEVICE_HUNG` ni `Fatal` (antes se colgaba a los 25 s). No incluye el hospital en memoria; falta la prueba completa del CTO con ≥ 4 GB libres.
 - **Noria (`ROT_Noria_Gira` y `ROT_Noria_Luces`, `BP_Giratorio`):** giraban con `RotationRate` yaw 180 °/s (eje vertical, desde el piso, como un carrusel). Ahora `pitch 6 / yaw 0 / roll 0`: giran sobre el eje de la rueda (Y), una vuelta por minuto. El pivote ya era el centro de la rueda (z 1500 = centro de `SM_Noria_Luces`). Para otra velocidad: `Giro.RotationRate.Pitch` en cada actor.

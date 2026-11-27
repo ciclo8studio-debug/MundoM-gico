@@ -43,6 +43,17 @@
 | Sombra_DistAtaque | Distancia a la que golpea (cm) | 150 | 100–250 |
 | Sombra_RadioPatrulla | Cuánto se aleja al patrullar (cm) | 1200 | 400–3000 |
 | **PostHTML_Activo** | Look del juego HTML en el hospital (LUT verdosa, viñeta, grano, aberración) | ✅ | — |
+| **Vineta_Activa** | Viñeta oscura en los bordes de la pantalla mientras la linterna está encendida | ✅ | — |
+| Vineta_Peso | Intensidad de esa viñeta (0 = nada, 1 = máxima) | 0,85 | 0–1 |
+| PostViaje_Activo | Interruptor maestro del Modo Post-Viaje (limpieza, etapas, registro) | true | true/false |
+| Viaje_LimpiezaPrevia | Collect Garbage + flush de streaming antes de viajar y al llegar | true | true/false |
+| PostViaje_PoolBajo | Baja `r.Streaming.PoolSize` tras el viaje y lo restaura después | true | true/false |
+| PostViaje_PoolMB | Tamaño del pool de texturas mientras dura el modo | 256 | 128–1000 |
+| PostViaje_PoolSeg | Segundos con el pool reducido | 60 | 10–120 |
+| PostViaje_EtapaSeg | Segundos tras el viaje hasta activar la lluvia (visual y sonido) | 25 | 0–60 |
+| PostViaje_RespiroSeg | Segundos sin Sombra ni payaso acechador tras el viaje | 60 | 0–120 |
+| PostViaje_Cortina | Cortina de 2,4 s con línea de historia y teclas al llegar | true | true/false |
+| PostViaje_Registro | Log `[PostViaje]` a 0/15/30/60 s (dt de fotograma; `memreport` en el primero y el último) | true | true/false |
 | **Linterna_SombrasParque** | La linterna proyecta sombras también en el parque (solo con GPU dedicada) | ❌ | — |
 | Linterna_SombraMinCalidad | Calidad mínima para que la linterna proyecte sombras (0 Baja, 1 Media, 2 Alta) | 1 | 0–3 |
 | **UI_ContadorPaginas** | El contador del HUD usa el formato de la demo ("x/15"); apagado vuelve al "/62" original | ✅ | — |
