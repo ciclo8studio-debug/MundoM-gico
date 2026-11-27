@@ -6,6 +6,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Engine/DeveloperSettings.h"
 #include "Core/BlacklineContractTypes.h"
+#include "Core/BlacklineRadioTypes.h"
 #include "BlacklineContractSubsystem.generated.h"
 
 class UDataTable;
@@ -22,6 +23,66 @@ public:
 	/** DataTable con filas FBlacklineContractRow. */
 	UPROPERTY(Config, EditAnywhere, Category = "Contracts", meta = (AllowedClasses = "/Script/Engine.DataTable"))
 	TSoftObjectPtr<UDataTable> ContractTable;
+
+	// ---- Interruptores de las reglas dinamicas (modalidad circuito) ----
+	/** Bajo la velocidad minima del encargo el plazo corre mas rapido. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableMinSpeedRule = true;
+
+	/** Cada choque fuerte resta segundos al plazo. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableCollisionTimePenalty = true;
+
+	/** El encargo puede fijar su propia velocidad de parada al entregar. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableContractStopRule = true;
+
+	/** Radio de La Cofradia: subtitulo corto en el HUD. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableRadio = true;
+
+	/** Flecha hacia la entrega y aviso de giro en U en el HUD. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableDirectionArrow = true;
+
+	/** Cada encargo puede pedir su vehiculo (furgon, buggy, moto, camion, camioneta). Los demas conservan el que se lleva. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableContractVehicle = true;
+
+	/** Encargo -> vehiculo. Por defecto: motos en C06-C07, camiones en C11-C12 y camionetas en C16-C17 (los 5 de la campana siguen en furgon). */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	TMap<FName, FName> ContractVehicles;
+
+	/** Ambiente cinematografico: tono frio azul-verdoso, vineta, grano y brillo suave (un volumen de postproceso, barato). -nolook lo apaga para comparar. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableCinematicLook = true;
+
+	/** Fuerza del ambiente [0,1]: 0 = sin cambios, 1 = el del video de apertura. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
+	float LookStrength = 0.8f;
+
+	/** Pantalla de inicio (NUEVA PARTIDA / CONTROLES / SALIR) despues de la apertura. -nomenu la omite. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableStartScreen = true;
+
+	/** Cinematica de apertura (Content/Movies/apertura.mp4) al iniciar una campana nueva. ENTER la salta. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableIntro = true;
+
+	/** Dial de emisoras chilenas (tecla T). Solo nombres como etiqueta: no se emite ni imita programacion real. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableRadioDial = true;
+
+	/** Decisiones morales y los 4 finales (Ruta Libre, Lobo Solitario, Pacto Amargo, Linea Cortada). Apagado = finales anteriores. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableDecisions = true;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	TArray<FString> RadioStations;
+
+	/** Tabla opcional de textos de radio (FBlacklineRadioRow). Vacia = textos por defecto. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules", meta = (AllowedClasses = "/Script/Engine.DataTable"))
+	TSoftObjectPtr<UDataTable> RadioTable;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnContractStarted, FName, ContractID);
@@ -119,6 +180,43 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Contracts|Cofradia")
 	bool IsContractLate() const { return bHasDeadline && GetDeadlineRemainingSeconds() < 0.f; }
 
+	/** Resta segundos al plazo (regla de choque / velocidad minima). */
+	UFUNCTION(BlueprintCallable, Category = "Contracts|Rules")
+	void SubtractDeadlineSeconds(float Seconds);
+
+	/** Choque fuerte: resta CollisionTimePenaltySec del encargo activo. Devuelve los segundos restados (0 si no aplica o en enfriamiento). */
+	UFUNCTION(BlueprintCallable, Category = "Contracts|Rules")
+	float ApplyCollisionPenalty();
+
+	/** La zona de entrega avisa si el furgon esta dentro (ahi no corre la regla de velocidad minima). */
+	UFUNCTION(BlueprintCallable, Category = "Contracts|Rules")
+	void SetInDeliveryZone(bool bInZone) { bInDeliveryZone = bInZone; }
+
+	// ---- Radio de La Cofradia (subtitulo de 1 linea; sin Tick) ----
+	/** Voz del encargo activo segun su arco. */
+	UFUNCTION(BlueprintPure, Category = "Contracts|Radio")
+	EBlacklineRadioVoice GetActiveVoice() const;
+
+	/** Dice una linea de la voz activa. Devuelve false si esta apagada, en enfriamiento o no hay texto. */
+	UFUNCTION(BlueprintCallable, Category = "Contracts|Radio")
+	bool SayRadio(EBlacklineRadioEvent Event);
+
+	/** Sintoniza la emisora siguiente; tras la ultima, apaga el dial. Devuelve la etiqueta resultante. */
+	UFUNCTION(BlueprintCallable, Category = "Contracts|Radio")
+	FString CycleStation();
+
+	/** Etiqueta del dial: nombre de la emisora o vacio si esta apagado. */
+	UFUNCTION(BlueprintPure, Category = "Contracts|Radio")
+	FString GetStationLabel() const;
+
+	/** Subtitulo vigente (vacio si ya expiro). */
+	UFUNCTION(BlueprintPure, Category = "Contracts|Radio")
+	FText GetRadioSubtitle() const;
+
+	/** Fila del encargo activo (false si no hay). */
+	UFUNCTION(BlueprintCallable, Category = "Contracts|Rules")
+	bool GetActiveRow(FBlacklineContractRow& OutRow) const;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Contracts|Cofradia", meta = (ClampMin = "0", ClampMax = "1"))
 	float StartDogWellbeing01 = 0.8f;
 
@@ -147,6 +245,17 @@ private:
 	UDataTable* ResolveTable() const;
 
 	void HandleDeadlineExpired();
+	void CheckMinSpeedRule();
+
+	int32 StationIndex = -1; // -1 = dial apagado
+	FText RadioText;
+	double RadioExpire = 0.0;
+	double RadioLastSay[6] = {-100.0, -100.0, -100.0, -100.0, -100.0, -100.0};
+	int32 RadioPick = 0;
+
+	bool bInDeliveryZone = false;
+	double LastCollisionPenaltyTime = -100.0;
+	FTimerHandle RulesTimer;
 
 	float DogWellbeing01 = 0.8f;
 	int32 CampaignIndex = 0;

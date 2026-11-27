@@ -1,6 +1,56 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.45 (decisiones y 4 finales, mapa OSM)
+- **Sistema de decisiones** (`UBlacklineDecisionSubsystem`): `SolidaridadRuta`, `RebeldiaCofradia`, `SospechaCofradia` y aliados (Mecanico, Vendedora, Camionero, Informante), guardados en el slot `BlacklineDecisions`. `ApplyChoice("AYUDA_MECANICO")` etc. (una vez por partida; ayudar resta segundos al plazo). Interruptor `bEnableDecisions`.
+- **4 finales** (`EvaluateEnding`): Ruta Libre, Lobo Solitario, Pacto Amargo y Linea Cortada. Hoy reemplazan el final de entregar la carga; el de la policia sigue igual. Falta poner en la ruta los puntos donde el jugador decide (siguiente paso) y las viñetas.
+- **Mapa real:** `scripts/osm_ruta.py` genera `Content/Data/DT_ChileWaypoints_OSM.csv` (Ruta 5, 479 waypoints, ~3.094 km) desde OpenStreetMap (ODbL: citar en creditos). Aun sin importar a Unreal.
+- Compila (Development); sin probar en juego.
+### 2026-11-26 — v0.1.44 (apertura más lenta, audio del video, VER APERTURA)
+- **El video sonaba mudo dentro del juego:** el componente que toma el audio del video (`UMediaSoundComponent`) lo hace en su Tick y con el juego en pausa no corría. Ahora `SetTickableWhenPaused(true)`. Sin verificar en la PC.
+- **Pantalla de inicio con 4 opciones:** NUEVA PARTIDA, **VER APERTURA** (repite el video y vuelve al menú), CONTROLES y SALIR.
+- **Apertura más lenta (37,4 s):** plano de Pancho en cámara lenta (x0,75), el rapto en negro de 1,6 s, ruta vacía con silencio, voz de El Patrón frase por frase con pausas de 1,5 a 1,7 s (subtítulos sincronizados por `voz_tiempos.json`), aviso de 4 s. Scripts reproducibles: `cinematica/hacer-clip.sh`, `hacer-voz.mjs`, `hacer-audio.mjs`.
+- **Espacio para el preludio y el interludio** (Enzo y Pancho en la cabaña; Enzo buscando con linterna): arreglos `PRELUDIO` e `INTERLUDIO` en `cinematica/src/AperturaV2.tsx`, vacíos hasta tener las láminas. Prompts en `cinematica/GUION_PRELUDIO.md`.
+### 2026-11-26 — v0.1.43 (pantalla de inicio)
+- **Pantalla de inicio** tras la apertura (o directo si el video no se reproduce): fondo con la imagen de la cabina, título BLACKLINE / NIGHT HAUL y tres opciones: NUEVA PARTIDA, CONTROLES y SALIR. Flechas arriba/abajo (o cruceta) para elegir, ENTER (o A) para aceptar, Esc cierra CONTROLES. El juego queda en pausa hasta elegir NUEVA PARTIDA. Interruptor `bEnableStartScreen`; `-nomenu` la omite. Aparece solo al iniciar una campaña nueva (no con `-zone` ni `-contract`). Sin música por ahora. Archivos nuevos: `Content/Movies/fondo_inicio.png`.
+### 2026-11-25 — v0.1.42 (ambiente cinematográfico + apertura con voz)
+- **Ambiente como el video** (`SpawnCinematicLook`): un volumen de postproceso sin límites con tono frío azul-verdoso, menos saturación, más contraste, viñeta, grano fino y brillo suave. Barato (sin Lumen ni reflejos). `bEnableCinematicLook` y `LookStrength` (0 a 1, por defecto 0,8) en Project Settings > Blackline Contracts; `-nolook` lo apaga para comparar. Sin Tick.
+- **Apertura con voz de El Patrón** (Sabina de Windows procesada, provisional) y sonido del rapto en capas; 24,7 s, mezclada a -16 LUFS. Sin probar dentro del juego.
+### 2026-11-25 — v0.1.41 (cinemática de apertura, fase A)
+- **Apertura en el juego** (`UBlacklineIntroSubsystem`): reproduce `Content/Movies/apertura.mp4` (16,7 s) al iniciar una campaña nueva; ENTER, Espacio, Esc o A del mando la saltan; el mundo queda en pausa mientras suena. Si el archivo falta, el reproductor falla o pasan 45 s, se omite sola. Interruptor `bEnableIntro` (Project Settings > Blackline Contracts). `-nointro` la omite, `-intro` la fuerza; `-zone` y `-contract` no la muestran. Usa MediaAssets y el plugin WmfMedia (H.264 de Windows). **Sin probar en la PC de 8 GB: probar con la build empaquetada.**
+- **Video reeditado:** aviso de contenido al inicio, sin la lágrima, el rapto ocurre en negro (solo se oye), ruta vacía con 1,5 s de silencio, cabina animada (acercamiento lento y faros), mismo tono frío, viñeta y grano en todo. Proyecto Remotion en `cinematica/` (`npx remotion render src/index.ts AperturaV2`).
+- Los efectos de sonido del rapto siguen siendo sintéticos y no hay voz de El Patrón (subtítulo).
+### 2026-11-25 — v0.1.40 (pendientes de la zona 6, según captura)
+- **Pendientes 10 veces más empinadas a 1:1000:** la altura se escala igual que la compresión horizontal (`ElevFactor = min(1, 100/Compresión)`); las zonas 1 a 5 no cambian. El buggy aparecía de lado en una ladera y con el estado en 26 %.
+- El panel dice BUGGY / MOTO / CAMION según el perfil (antes siempre FURGON) y el nombre de la zona 6 se acortó para que no se corte.
+### 2026-11-25 — v0.1.39 (Chile completo 1:1000)
+- **Zona 6 «Chile completo 1:1000»:** une las zonas 1, 2 y 3 (Arica a Puerto Montt) en una sola ruta a escala 1:1000 (`ZoneCompression[6]`). Las zonas 1 a 4 y el circuito (zona 5) no cambian. Interruptor `bEnableFullChileZone`. Prueba: `-zone=6`.
+### 2026-11-25 — v0.1.38 (dial de emisoras chilenas)
+- **Dial de radio** (tecla T o cruceta derecha): Cooperativa, Bío-Bío, ADN, Pudahuel, Futuro, Corazón, Agricultura, Carolina y FM Dos; tras la última se apaga. Lista editable en `RadioStations`; interruptor `bEnableRadioDial`. El HUD muestra la emisora bajo el minimapa y los subtítulos de La Cofradía siguen mandando.
+- **Solo nombres como etiqueta:** no se emite ni se imita programación real ni se muestran frecuencias. Antes de publicar, confirmar si el uso de marcas reales necesita permiso (ver aviso de ficción en `docs/25_release.md`).
+### 2026-11-25 — v0.1.37 (moto, camión y camioneta, paso 6 de la modalidad Crazy Taxi)
+- **Perfiles por nombre** (`UBlacklineVehicleProfile::CreateByName`): furgón, buggy, moto (450 kg, 9000 RPM), camión (7,5 t, 6 marchas, giro al 70 %, frenada exigente x1,6) y camioneta (2,8 t). Sin assets; `-vehicle=moto|camion|camioneta` los prueba.
+- **Vehículo por encargo:** `ContractVehicles` en Project Settings > Blackline Contracts (interruptor `bEnableContractVehicle`). Por defecto C06-C07 moto, C11-C12 camión y C16-C17 camioneta; los 5 de la campaña siguen en furgón. Un encargo sin entrada deja el vehículo puesto (o vuelve al furgón si antes hubo un perfil).
+- **Cambio en caliente:** `ApplyVehicleProfile` fija la masa del cuerpo físico y reaplica motor y caja. VERIFY-5.8: `UpdateEngineSetup` / `UpdateTransmissionSetup`. Todos usan la malla y las ruedas del furgón hasta tener las propias. Compila (Development); sin probar en juego.
+### 2026-11-25 — v0.1.36 (circuito rectangular, paso 5 de la modalidad Crazy Taxi)
+- **Zona 5 «Circuito Black Line»:** lazo cerrado de 2,5 x 1,2 km con esquinas de 150 m, generado por código en `BuildZone` (spline `SetClosedLoop`, sin waypoints ni tabla). Las zonas 1 a 4 no se tocaron. Se prueba con `-zone=5 -vehicle=buggy`; la campaña lineal no pasa por ella.
+- Parámetros en la categoría `Chile|Loop` del actor de ruta: `bEnableLoopZone` (interruptor), `LoopLengthM`, `LoopWidthM`, `LoopCornerRadiusM`, `LoopDeliveryAt01`. El círculo de entrega queda a mitad de vuelta (C01 por defecto).
+- Sin verificar: tráfico en contra, retén, bencinera y plazo en un lazo (usan distancia 0-1 de la ruta). Compila (Development); sin probar en juego.
+### 2026-11-25 — v0.1.35 (perfil buggy, paso 4 de la modalidad Crazy Taxi)
+- **Perfil con manejo:** `SteerInputScale`, `RearGripScale` y `HandbrakeRearGripScale` (cola suelta y derrape con freno de mano; se aplican en `RecomputeSurfaceFriction`, sin Tick). Valores por defecto = furgón.
+- **Buggy de ejemplo en C++:** `UBlacklineVehicleProfile::CreateBuggyDefaults` (950 kg, 6500 RPM, cámara más baja y cercana). Se prueba sin asset con `-vehicle=buggy`. Sigue con la malla del furgón hasta tener la propia.
+- Límite: Chaos no deja girar más que el tope de la rueda delantera; para un giro en U más cerrado hay que bajar `MaxSteerAngle` en la rueda o subirlo en `BlacklineWheelFront` (después). Compila (Development); sin probar en juego.
+### 2026-11-25 — v0.1.34 (flecha, giro en U y radio, paso 3 de la modalidad Crazy Taxi)
+- **Flecha en el HUD** (arriba al centro) hacia la zona de entrega, con distancia; se pone roja con **GIRO EN U** si el destino queda atrás (>120°) a más de 60 m. Interruptor `bEnableDirectionArrow`.
+- **Radio de La Cofradía:** 4 voces (`EBlacklineRadioVoice`: Protocolo arco 1, Caprichoso arco 2, Capataz arcos 3-4, Comandante arco 5) y 6 eventos (inicio, entrega, velocidad baja, choque, tiempo crítico, giro en U). Subtítulo de 1 línea de 4 s bajo la flecha; enfriamiento de 10 s por evento. Textos por defecto en C++; se pueden reemplazar con una tabla `FBlacklineRadioRow` en `RadioTable`. Interruptor `bEnableRadio`. Sin Tick nuevo (el aviso de giro en U se evalúa al pintar el HUD, que ya se repintaba cada cuadro). Compila (Development); sin probar en juego.
+### 2026-11-25 — v0.1.33 (reglas por encargo, paso 2 de la modalidad Crazy Taxi)
+- **Nuevas columnas en `FBlacklineContractRow`** (0 = no aplica): `MinSpeedKmh`, `LowSpeedDrainScale`, `CollisionTimePenaltySec`, `DeliveryStopSpeedKmh`. El CSV no cambió: los 25 encargos conservan su comportamiento hasta que se llenen.
+- **Velocidad mínima:** timer de 0,5 s en el subsistema (sin Tick); bajo el mínimo el plazo corre `LowSpeedDrainScale` veces más rápido, salvo dentro del círculo de entrega.
+- **Choque:** un golpe fuerte resta `CollisionTimePenaltySec` al plazo (enfriamiento 2 s) y muestra `CHOQUE -N s`.
+- **Entrega con freno:** `DeliveryZone` usa la velocidad de parada del encargo y la multiplica por `DeliveryBrakeToleranceScale` del perfil de vehículo.
+- **Interruptores** en Project Settings > Blackline Contracts: `bEnableMinSpeedRule`, `bEnableCollisionTimePenalty`, `bEnableContractStopRule`. Compila (Development); sin probar en juego.
+### 2026-11-25 — v0.1.32 (perfil de vehículo, paso 1 de la modalidad Crazy Taxi)
+- **`UBlacklineVehicleProfile`** (data asset): masa, motor, caja, cámara y tolerancia de frenada por vehículo. El pawn lo aplica en `BeginPlay` con `ApplyVehicleProfile`. Sin perfil asignado el furgón se comporta igual que antes (valores por defecto = los del constructor). Sin código nuevo por Tick. Compila (Development); sin probar en juego.
 ### 2026-11-25 — v0.1.29
 - **Toque chileno en la ruta** (`SpawnDecor`, interruptor `bSpawnDecor`): postes con el afiche «SE BUSCA: quiltro canela» (se gasta a lo largo de la ruta) y animitas con techo azul y velas, a ambos lados cada ~450 m. Formas básicas; cuesta unos 40 componentes por zona.
 

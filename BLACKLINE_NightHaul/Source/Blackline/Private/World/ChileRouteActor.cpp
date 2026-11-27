@@ -10,6 +10,7 @@
 #include "Cargo/CargoSimulationComponent.h"
 #include "Checkpoint/CheckpointController.h"
 #include "Contracts/BlacklineContractSubsystem.h"
+#include "Contracts/BlacklineDecisionSubsystem.h"
 #include "EngineUtils.h"
 #include "Pursuit/BlacklinePatrolCar.h"
 #include "Pursuit/PursuitDirectorSubsystem.h"
@@ -25,6 +26,7 @@
 #include "World/RoadsidePOI.h"
 #include "World/TrafficCar.h"
 #include "Vehicle/BlacklineVanPawn.h"
+#include "ChaosWheeledVehicleMovementComponent.h"
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -32,7 +34,9 @@
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
+#include "Engine/PostProcessVolume.h"
 #include "Misc/CommandLine.h"
+#include "UI/BlacklineIntroSubsystem.h"
 #include "Misc/Parse.h"
 #include "ProceduralMeshComponent.h"
 #include "TimerManager.h"
@@ -102,11 +106,14 @@ AChileRouteActor::AChileRouteActor()
 	ZoneCompression.Add(2, 100.f);
 	ZoneCompression.Add(3, 100.f);
 	ZoneCompression.Add(4, 25.f);
+	ZoneCompression.Add(6, 1000.f); // Chile completo a 1:1000
 
 	ZoneContracts.Add(1, FName(TEXT("C15")));
 	ZoneContracts.Add(2, FName(TEXT("C01")));
 	ZoneContracts.Add(3, FName(TEXT("C18")));
 	ZoneContracts.Add(4, FName(TEXT("C21")));
+	ZoneContracts.Add(5, FName(TEXT("C01"))); // circuito rectangular (modalidad Crazy Taxi)
+	ZoneContracts.Add(6, FName(TEXT("C01"))); // Chile completo 1:1000
 
 	DefaultBiomeStyles();
 }
@@ -200,12 +207,42 @@ void AChileRouteActor::BeginPlay()
 						TeleportVan(Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0)), P, R);
 					}), 8.f, false);
 				}
+				if (FParse::Param(FCommandLine::Get(), TEXT("autotest")))
+				{
+					// Prueba automatica completa: al 45% de la ruta y conduce solo (retén, persecución, entrega, final).
+					GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateLambda([this]()
+					{
+						FVector P;
+						FRotator R;
+						GetPointAtDistance(RouteLengthCm * 0.45f, LaneWidthCm * 0.5f, P, R);
+						P.Z += 150.f;
+						TeleportVan(Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0)), P, R);
+						GetWorldTimerManager().SetTimer(AutoPilotTimer, this, &AChileRouteActor::AutoPilotTick, 0.1f, true);
+					}), 8.f, false);
+				}
 				InputComponent->BindKey(EKeys::H, IE_Pressed, this, &AChileRouteActor::ToggleHelp);
+				InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AChileRouteActor::CycleRadioStation);
+				// Pantalla de inicio: solo actuan con el menu abierto, y no le quitan la tecla al furgon.
+				for (const FKey& K : { EKeys::Up, EKeys::Gamepad_DPad_Up })
+				{
+					FInputKeyBinding& B = InputComponent->BindKey(K, IE_Pressed, this, &AChileRouteActor::MenuUp);
+					B.bExecuteWhenPaused = true;
+					B.bConsumeInput = false;
+				}
+				for (const FKey& K : { EKeys::Down, EKeys::Gamepad_DPad_Down })
+				{
+					FInputKeyBinding& B = InputComponent->BindKey(K, IE_Pressed, this, &AChileRouteActor::MenuDown);
+					B.bExecuteWhenPaused = true;
+					B.bConsumeInput = false;
+				}
+				InputComponent->BindKey(EKeys::Gamepad_DPad_Right, IE_Pressed, this, &AChileRouteActor::CycleRadioStation);
 				// Pausa: Esc (o Options del mando); sigue funcionando con el juego en pausa.
 				InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AChileRouteActor::TogglePause).bExecuteWhenPaused = true;
 				InputComponent->BindKey(EKeys::Gamepad_Special_Left, IE_Pressed, this, &AChileRouteActor::TogglePause).bExecuteWhenPaused = true;
-				InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &AChileRouteActor::RestartNow);
-				InputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &AChileRouteActor::RestartNow);
+				InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &AChileRouteActor::RestartNow).bExecuteWhenPaused = true;
+				InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &AChileRouteActor::RestartNow).bExecuteWhenPaused = true;
+				InputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &AChileRouteActor::RestartNow).bExecuteWhenPaused = true;
+				InputComponent->BindKey(EKeys::Gamepad_FaceButton_Bottom, IE_Pressed, this, &AChileRouteActor::RestartNow).bExecuteWhenPaused = true;
 				InputComponent->BindKey(EKeys::P, IE_Pressed, this, &AChileRouteActor::ChooseCallPolice);
 				InputComponent->BindKey(EKeys::Gamepad_FaceButton_Right, IE_Pressed, this, &AChileRouteActor::ChooseCallPolice);
 				if (bCampaignMode)
@@ -230,6 +267,18 @@ void AChileRouteActor::BeginPlay()
 		if (bCreateMinimap)
 		{
 			CreateMinimap();
+		}
+		SpawnCinematicLook();
+		// Apertura: solo en campana nueva (o forzada con -intro); -zone / -contract la omiten para las pruebas.
+		if (UGameInstance* IntroGI = GetGameInstance())
+		{
+			UBlacklineIntroSubsystem* Intro = IntroGI->GetSubsystem<UBlacklineIntroSubsystem>();
+			const UBlacklineContractSubsystem* Camp = IntroGI->GetSubsystem<UBlacklineContractSubsystem>();
+			const bool bForceIntro = FParse::Param(FCommandLine::Get(), TEXT("intro"));
+			if (Intro && (bForceIntro || (bCampaignMode && Camp && Camp->GetCampaignIndex() == 0)))
+			{
+				Intro->TryStart(UGameplayStatics::GetPlayerController(this, 0), bForceIntro);
+			}
 		}
 		if (bSpawnCheckpoint)
 		{
@@ -258,6 +307,8 @@ FText AChileRouteActor::GetZoneName() const
 	case 2: return NSLOCTEXT("Blackline", "Zone2", "Centro: Vallenar - Rancagua");
 	case 3: return NSLOCTEXT("Blackline", "Zone3", "Sur: Talca - Puerto Montt");
 	case 4: return NSLOCTEXT("Blackline", "Zone4", "Cordillera: Santiago - Paso");
+	case 5: return NSLOCTEXT("Blackline", "Zone5", "Circuito Black Line");
+	case 6: return NSLOCTEXT("Blackline", "Zone6", "Chile 1:1000: Arica - P. Montt");
 	default: return FText::Format(NSLOCTEXT("Blackline", "ZoneN", "Zona {0}"), FText::AsNumber(ZoneId));
 	}
 }
@@ -561,6 +612,31 @@ void AChileRouteActor::HandleContractFinished(FName ContractID)
 	if (bCampaignMode)
 	{
 		GetWorldTimerManager().SetTimer(TravelTimer, this, &AChileRouteActor::TravelToNextContract, 12.f, false);
+	}
+}
+
+void AChileRouteActor::AutoPilotTick()
+{
+	ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0));
+	UChaosWheeledVehicleMovementComponent* Move = Van ? Cast<UChaosWheeledVehicleMovementComponent>(Van->GetVehicleMovementComponent()) : nullptr;
+	if (!Move || !Route)
+	{
+		return;
+	}
+	const float Key = Route->FindInputKeyClosestToWorldLocation(Van->GetActorLocation());
+	const float D = Route->GetDistanceAlongSplineAtSplineInputKey(Key);
+	FVector Target;
+	FRotator Unused;
+	GetPointAtDistance(D + 2500.f, LaneWidthCm * 0.5f, Target, Unused);
+	const FVector ToTarget = (Target - Van->GetActorLocation()).GetSafeNormal2D();
+	const float Yaw = FMath::FindDeltaAngleDegrees(static_cast<float>(Van->GetActorRotation().Yaw), static_cast<float>(ToTarget.Rotation().Yaw));
+	const float Speed = Van->GetSpeedKmh();
+	Move->SetSteeringInput(FMath::Clamp(Yaw / 25.f, -1.f, 1.f));
+	Move->SetThrottleInput(Speed < 55.f ? 1.f : 0.f);
+	Move->SetBrakeInput(Speed > 65.f ? 0.5f : 0.f);
+	if (++AutoPilotCount % 20 == 0)
+	{
+		UE_LOG(LogBlackline, Log, TEXT("AutoTest: progreso %.1f%% v=%.0f km/h yaw=%.0f"), D / FMath::Max(1.f, RouteLengthCm) * 100.f, Speed, Yaw);
 	}
 }
 
@@ -883,6 +959,14 @@ void AChileRouteActor::ResolveFinal(bool bCallPolice)
 			? NSLOCTEXT("Blackline", "EndLawGood", "FINAL DE LA LEY: avisas a la policia. Llegan al escondite antes de que La Cofradia se mueva y Pancito sale a salvo. Tu declaras por el transporte y quedas con una causa abierta. FIN.")
 			: NSLOCTEXT("Blackline", "EndLawLate", "FINAL DE LA LEY: avisas tarde. La Cofradia ya se fue, pero la policia sigue el rastro y encuentra a Pancito sano en una parcela. Tu quedas detenido por el transporte. FIN.");
 	}
+	else if (GetDefault<UBlacklineContractSettings>()->bEnableDecisions && GetGameInstance() && GetGameInstance()->GetSubsystem<UBlacklineDecisionSubsystem>())
+	{
+		// Los 4 finales segun decisiones tomadas en la ruta (Solidaridad, aliados) y el bienestar de Pancito.
+		UGameInstance* GI = GetGameInstance();
+		UBlacklineContractSubsystem* C = GI->GetSubsystem<UBlacklineContractSubsystem>();
+		const float Dog = C ? FMath::Min(C->GetDogWellbeing01(), DecisionPatience01 >= 0.5f ? 1.f : 0.45f) : DecisionPatience01;
+		Message = UBlacklineDecisionSubsystem::EndingText(GI->GetSubsystem<UBlacklineDecisionSubsystem>()->EvaluateEnding(Dog, true));
+	}
 	else
 	{
 		Message = (DecisionPatience01 >= 0.5f)
@@ -902,6 +986,81 @@ void AChileRouteActor::ShowContentNotice()
 	}
 }
 
+void AChileRouteActor::SpawnCinematicLook()
+{
+	const UBlacklineContractSettings* Settings = GetDefault<UBlacklineContractSettings>();
+	UWorld* World = GetWorld();
+	if (!World || !Settings->bEnableCinematicLook || FParse::Param(FCommandLine::Get(), TEXT("nolook")))
+	{
+		return;
+	}
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	APostProcessVolume* Volume = World->SpawnActor<APostProcessVolume>(APostProcessVolume::StaticClass(), FTransform::Identity, Params);
+	if (!Volume)
+	{
+		return;
+	}
+	Volume->bUnbound = true;
+	Volume->BlendWeight = 1.f;
+	Volume->Priority = 100.f;
+
+	const float K = FMath::Clamp(Settings->LookStrength, 0.f, 1.f);
+	FPostProcessSettings& PP = Volume->Settings;
+
+	// Tono frio de noche: menos rojo, mas azul; algo menos de color y mas contraste.
+	PP.bOverride_ColorGain = true;
+	PP.ColorGain = FMath::Lerp(FVector4(1.f, 1.f, 1.f, 1.f), FVector4(0.92f, 1.0f, 1.10f, 1.f), K);
+	PP.bOverride_ColorSaturation = true;
+	PP.ColorSaturation = FMath::Lerp(FVector4(1.f, 1.f, 1.f, 1.f), FVector4(0.92f, 0.92f, 0.92f, 1.f), K);
+	PP.bOverride_ColorContrast = true;
+	PP.ColorContrast = FMath::Lerp(FVector4(1.f, 1.f, 1.f, 1.f), FVector4(1.06f, 1.06f, 1.06f, 1.f), K);
+	// Bordes oscuros, grano fino y brillo suave en las luces.
+	PP.bOverride_VignetteIntensity = true;
+	PP.VignetteIntensity = FMath::Lerp(0.4f, 0.8f, K);
+	PP.bOverride_FilmGrainIntensity = true;
+	PP.FilmGrainIntensity = FMath::Lerp(0.f, 0.3f, K);
+	PP.bOverride_BloomIntensity = true;
+	PP.BloomIntensity = FMath::Lerp(0.675f, 1.0f, K);
+	UE_LOG(LogBlackline, Log, TEXT("Ambiente cinematografico activo (fuerza %.2f). -nolook lo apaga."), K);
+}
+
+void AChileRouteActor::MenuUp()
+{
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (UBlacklineIntroSubsystem* Intro = GI->GetSubsystem<UBlacklineIntroSubsystem>())
+		{
+			Intro->MenuMove(-1);
+		}
+	}
+}
+
+void AChileRouteActor::MenuDown()
+{
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (UBlacklineIntroSubsystem* Intro = GI->GetSubsystem<UBlacklineIntroSubsystem>())
+		{
+			Intro->MenuMove(1);
+		}
+	}
+}
+
+void AChileRouteActor::CycleRadioStation()
+{
+	UGameInstance* GI = GetGameInstance();
+	UBlacklineContractSubsystem* Contracts = GI ? GI->GetSubsystem<UBlacklineContractSubsystem>() : nullptr;
+	ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0));
+	if (!Contracts || !Van)
+	{
+		return;
+	}
+	const FString Label = Contracts->CycleStation();
+	Van->ShowHudMessage(Label.IsEmpty() ? NSLOCTEXT("Blackline", "RadioOff", "Radio apagada")
+		: FText::FromString(FString::Printf(TEXT("Radio: %s"), *Label)), 2.f);
+}
+
 void AChileRouteActor::ToggleHelp()
 {
 	UBlacklineMinimapWidget::bShowHelp = !UBlacklineMinimapWidget::bShowHelp;
@@ -909,6 +1068,22 @@ void AChileRouteActor::ToggleHelp()
 
 void AChileRouteActor::TogglePause()
 {
+	if (UGameInstance* IntroGI = GetGameInstance())
+	{
+		if (UBlacklineIntroSubsystem* Intro = IntroGI->GetSubsystem<UBlacklineIntroSubsystem>())
+		{
+			if (Intro->IsPlaying())
+			{
+				Intro->Skip();
+				return;
+			}
+			if (Intro->IsMenuOpen())
+			{
+				Intro->MenuBack(); // en la pantalla de inicio, Esc solo cierra CONTROLES
+				return;
+			}
+		}
+	}
 	if (bEndingShown)
 	{
 		return;
@@ -945,12 +1120,32 @@ void AChileRouteActor::RestartCampaign()
 		{
 			Contracts->ResetCampaign();
 		}
+		if (UBlacklineDecisionSubsystem* Dec = GI->GetSubsystem<UBlacklineDecisionSubsystem>())
+		{
+			Dec->ResetDecisions();
+		}
 	}
 	UGameplayStatics::OpenLevel(this, FName(TEXT("/Game/Blackline/Maps/L_ChileRoute")));
 }
 
 void AChileRouteActor::RestartNow()
 {
+	if (UGameInstance* IntroGI = GetGameInstance())
+	{
+		if (UBlacklineIntroSubsystem* Intro = IntroGI->GetSubsystem<UBlacklineIntroSubsystem>())
+		{
+			if (Intro->IsPlaying())
+			{
+				Intro->Skip();
+				return;
+			}
+			if (Intro->IsMenuOpen())
+			{
+				Intro->MenuSelect();
+				return;
+			}
+		}
+	}
 	if (bEndingShown && bCampaignMode)
 	{
 		RestartCampaign();
@@ -1115,8 +1310,9 @@ void AChileRouteActor::BuildZone()
 	const double T0 = FPlatformTime::Seconds();
 	ClearZone();
 
+	const bool bLoop = bEnableLoopZone && ZoneId == LoopZoneId;
 	UDataTable* Table = WaypointTable.LoadSynchronous();
-	if (!Table)
+	if (!Table && !bLoop)
 	{
 		UE_LOG(LogBlackline, Warning, TEXT("ChileRoute: no encuentro la tabla de waypoints."));
 		return;
@@ -1124,13 +1320,58 @@ void AChileRouteActor::BuildZone()
 
 	// --- Waypoints de la zona, ordenados por nombre de fila (Z2_01, Z2_02, ...).
 	TArray<TPair<FName, FChileWaypointRow>> Points;
-	Table->ForeachRow<FChileWaypointRow>(TEXT("ChileRoute"), [&](const FName& Key, const FChileWaypointRow& Row)
+	if (Table && !bLoop)
 	{
-		if (Row.ZoneId == ZoneId)
+		Table->ForeachRow<FChileWaypointRow>(TEXT("ChileRoute"), [&](const FName& Key, const FChileWaypointRow& Row)
 		{
-			Points.Emplace(Key, Row);
+			const bool bFullChile = bEnableFullChileZone && ZoneId == FullChileZoneId && Row.ZoneId >= 1 && Row.ZoneId <= 3;
+			if (Row.ZoneId == ZoneId || bFullChile)
+			{
+				Points.Emplace(Key, Row);
+			}
+		});
+	}
+
+	// Circuito rectangular: puntos cada ~200 m sobre un rectangulo de esquinas redondeadas (sentido horario, parte a mitad del borde sur).
+	TArray<FVector> LoopLocal;
+	if (bLoop)
+	{
+		const float A = LoopLengthM * 50.f;  // semilargo (cm)
+		const float B = LoopWidthM * 50.f;   // semiancho (cm)
+		const float Rad = FMath::Clamp(LoopCornerRadiusM * 100.f, 3000.f, FMath::Min(A, B) - 100.f);
+		const float Straight1 = A - Rad, SideLen = 2.f * (B - Rad), TopLen = 2.f * (A - Rad), Arc = PI * Rad * 0.5f;
+		const float Seg[9] = { Straight1, Arc, SideLen, Arc, TopLen, Arc, SideLen, Arc, Straight1 };
+		float Total = 0.f;
+		for (float L : Seg) { Total += L; }
+		const int32 N = FMath::Max(16, FMath::RoundToInt(Total / 20000.f));
+		auto PointAt = [&](float Sd) -> FVector
+		{
+			int32 k = 0;
+			while (k < 8 && Sd > Seg[k]) { Sd -= Seg[k]; ++k; }
+			const float T = Seg[k] > 0.f ? Sd / Seg[k] : 0.f;
+			const float Ang = T * HALF_PI;
+			switch (k)
+			{
+			case 0: return FVector(Sd, -B, 0.f);
+			case 1: return FVector(A - Rad + FMath::Sin(Ang) * Rad, -B + Rad - FMath::Cos(Ang) * Rad, 0.f);
+			case 2: return FVector(A, -B + Rad + Sd, 0.f);
+			case 3: return FVector(A - Rad + FMath::Cos(Ang) * Rad, B - Rad + FMath::Sin(Ang) * Rad, 0.f);
+			case 4: return FVector(A - Rad - Sd, B, 0.f);
+			case 5: return FVector(-A + Rad - FMath::Sin(Ang) * Rad, B - Rad + FMath::Cos(Ang) * Rad, 0.f);
+			case 6: return FVector(-A, B - Rad - Sd, 0.f);
+			case 7: return FVector(-A + Rad - FMath::Cos(Ang) * Rad, -B + Rad - FMath::Sin(Ang) * Rad, 0.f);
+			default: return FVector(-A + Rad + Sd, -B, 0.f);
+			}
+		};
+		for (int32 i = 0; i < N; ++i)
+		{
+			LoopLocal.Add(PointAt(Total * static_cast<float>(i) / static_cast<float>(N)));
+			FChileWaypointRow Row;
+			Row.ZoneId = ZoneId;
+			Row.Biome = EChileBiome::CentralValley;
+			Points.Emplace(FName(*FString::Printf(TEXT("L_%03d"), i)), Row);
 		}
-	});
+	}
 	Points.Sort([](const TPair<FName, FChileWaypointRow>& A, const TPair<FName, FChileWaypointRow>& B)
 	{
 		return A.Key.LexicalLess(B.Key);
@@ -1148,10 +1389,21 @@ void AChileRouteActor::BuildZone()
 	TArray<FVector> Local;
 	for (const TPair<FName, FChileWaypointRow>& P : Points)
 	{
+		if (bLoop)
+		{
+			break;
+		}
 		const FChileWaypointRow& R = P.Value;
 		const double X = (Lat0 - R.LatDeg) * MetersPerDegree * 100.0 / Compression;
 		const double Y = (R.LonDeg - Lon0) * MetersPerDegree * FMath::Cos(FMath::DegreesToRadians((Lat0 + R.LatDeg) * 0.5)) * 100.0 / Compression;
-		Local.Add(FVector(X, Y, R.ElevationM * 100.0 * ElevationScale));
+		// A mayor compresion horizontal (1:1000) la altura se aplana igual, o las pendientes quedan 10 veces mas empinadas.
+		const double ElevFactor = FMath::Min(1.0, 100.0 / Compression);
+		Local.Add(FVector(X, Y, R.ElevationM * 100.0 * ElevationScale * ElevFactor));
+	}
+
+	if (bLoop)
+	{
+		Local = LoopLocal;
 	}
 
 	// --- Spline suave por los waypoints.
@@ -1160,6 +1412,10 @@ void AChileRouteActor::BuildZone()
 	{
 		Route->AddSplinePoint(Local[i], ESplineCoordinateSpace::Local, false);
 		Route->SetSplinePointType(i, ESplinePointType::Curve, false);
+	}
+	if (bLoop)
+	{
+		Route->SetClosedLoop(true, false);
 	}
 	Route->UpdateSpline();
 	RouteLengthCm = Route->GetSplineLength();
@@ -1200,7 +1456,8 @@ void AChileRouteActor::BuildZone()
 
 	const FVector Right0(-Samples[0].Dir.Y, Samples[0].Dir.X, 0.f);
 	StartLocal = FTransform(Samples[0].Dir.Rotation(), Samples[0].Pos + Right0 * (LaneWidthCm * 0.5f) + FVector(0, 0, 150.f));
-	const FRouteSample& Last = Samples.Last();
+	// En el circuito el circulo de entrega va a LoopDeliveryAt01 de la vuelta (el final seria el mismo inicio).
+	const FRouteSample& Last = bLoop ? Samples[FMath::Clamp(FMath::RoundToInt(LoopDeliveryAt01 * (Samples.Num() - 1)), 1, Samples.Num() - 2)] : Samples.Last();
 	const FVector RightN(-Last.Dir.Y, Last.Dir.X, 0.f);
 	EndLocal = FTransform(Last.Dir.Rotation(), Last.Pos + RightN * (LaneWidthCm * 0.5f));
 
