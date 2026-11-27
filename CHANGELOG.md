@@ -3,6 +3,31 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado `MAYOR.MENOR.PARCHE`.
 La versión del juego vive en `Config/DefaultGame.ini` → `ProjectVersion`.
 
+## [0.3.139] — 2026-11-27 · Cuelgue de GPU en el parque: niebla volumétrica apagada en `L_Parque` (sin build probada)
+- **Prueba del CTO con `v0.3.138_dev`:** el mapa puente funcionó (L_Puente → L_Parque, carga en 4,8 s) y la linterna se veía decente. 25 s después de entrar al parque, `DXGI_ERROR_DEVICE_HUNG`. Quedaban 333 MB de RAM libre (el juego usaba 1,9 GB de 7,9; Claude y otros ocupan el resto).
+- **Causa en el log:** breadcrumbs del RHI `VolumetricFog::ConservativeDepth → VolumetricFog → ComputeVolumetricFog`. `ParqueRecorte` ponía `r.VolumetricFog 0` pero la función de calidad lo devolvía a 1 medio segundo después (ya pasaba en 0.3.100: `-dpcvars` tampoco sirve). La niebla volumétrica es el cálculo que cuelga la iGPU.
+- **Arreglo:** `ExponentialHeightFog_0` de `L_Parque`: `bEnableVolumetricFog` true → **false** (igual que en el hospital, 0.3.1xx). Se pierden los haces de luz en la niebla del parque. Para volver: ponerlo en true en el actor del mapa.
+- No se tocó ninguna variable global de renderer.
+- Probar: hospital → glitch → puente → parque, 5 min en el parque sin cuelgue, con ≥ 4 GB de RAM libre.
+
+## [0.3.138] — 2026-11-26 · Linterna estilo "charco de luz en la oscuridad" (sin build probada)
+- **Referencia del CTO:** juegos de terror con linterna (metro oscuro, charco cálido y todo lo demás negro).
+- **`Linterna` (SpotLight de `BP_ThirdPersonCharacter`):** color 255,238,221 → 255,214,150 (cálido); cono interno 11,5° → 5° y externo 23° → 27° (borde mucho más suave). Intensidad igual (7000).
+- **`LuzRelleno` (la luz que rodea al jugador):** intensidad 14 → 3, color cálido, radio 320 → 260 cm. Así fuera del haz queda casi negro.
+- **Cómo volver / ajustar:** `herramientas/ajustar_linterna.py` (Unreal cerrado), cambiar `PERFIL` a `"original"` y correrlo. No usa `DA_Tuning` todavía (pendiente: interruptor).
+- **Viñeta con la linterna encendida:** la cámara del jugador tiene post-proceso propio (viñeta 1,6, peso 0 por defecto). Nueva función `AplicarVineta` (llamada al final de `InerciaLinterna`, el temporizador que ya existía; sin Event Tick nuevo) sube el peso suavemente a `Vineta_Peso` cuando `LinternaEncendida` y no `Oscurecido`, y lo baja a 0 si no.
+- **`DA_Tuning`:** `Vineta_Activa` (true) y `Vineta_Peso` (0,85, rango 0–1). Con `Vineta_Activa` en false no hay viñeta. Para ajustar la linterna sin Blueprints: `ajustar_linterna.py`.
+- Sin build probada.
+
+## [0.3.137] — 2026-11-26 · Cuelgue de GPU al viajar al parque: mapa puente y parque sin Lumen (sin build probada)
+- **Diagnóstico (log de `v0.3.136_dev`):** `L_Parque` cargó en 22,8 s y 3 s después un fotograma tardó 12 s: `DXGI_ERROR_DEVICE_HUNG` en el `RHIThread`. En el cuelgue quedaban 799 MB de RAM libre (el juego usaba 1,9 GB). Las cargas directas del parque nunca se cuelgan; solo el viaje desde el hospital, con ambos mundos en memoria. `Parque_Recorte` (decals, nube, niebla) estaba aplicado y no lo evitó.
+- **Mapa puente `L_Puente`** (copia vacía de `Lvl_ThirdPerson`, sin actores, GameMode `GameModeBase`) y **`BP_Puente`**: al empezar, un temporizador de 2,5 s llama a `Abrir` → `OpenLevel L_Parque`. Así el hospital se descarga antes de cargar el parque. Sin Event Tick.
+- **`BP_GestorNivel.VigilarSalida`:** si `Puente_Parque` está activo, el destino no es Demo_SinParque ni `PersecucionFinal`, fija `Destino = L_Puente` en `WBP_Transicion` antes de `IniciarTV` (el `OpenLevel` sigue en `Paso`).
+- **`ParqueRecorte`** (rama `L_Parque` con `Parque_PerfilBajo`): si `Parque_SinLumen`, apaga `r.DynamicGlobalIlluminationMethod`, pone `r.ReflectionMethod 2` y desactiva `r.Lumen.DiffuseIndirect.Allow`, `r.Lumen.Reflections.Allow` y `r.Shadow.Virtual.Enable`. Ojo: `r.Shadow.Virtual.Enable` puede ser de solo lectura en runtime; el resto sí aplica.
+- **Interruptores nuevos en `DA_Tuning`:** `Puente_Parque` (true) y `Parque_SinLumen` (true). Para volver al comportamiento anterior, ponerlos en false.
+- `herramientas/Construir_Version.ps1` incluye `L_Puente` en la lista de mapas del cook.
+- Probar (con ≥ 4 GB de RAM libre, Blackline cerrado): hospital → glitch/TV → pantalla negra ~2,5 s → parque; 5 min en el parque sin cuelgue; luego parque → Casona.
+
 ## [0.3.136] — 2026-11-24 · Sprint B (B2): negatoscopio 0333 y cuarto cerrado del Ala de Internación (sin build)
 - **Hallazgo:** `L_Hospital` no tenía negatoscopio ni puerta con código. El teclado del jugador (`AbrirCandado`/`ComprobarCodigo`) está fijo a los 2 candados del parque (317 y 842); no se reutilizó ni se tocó el BP del jugador.
 - **`BP_Negatoscopio`** (copia de `BP_LlaveFlag`, en `Mundo/`): al interactuar (E / □) muestra "En la placa, escrito a mano: 0333. Anotaste: Negatoscopio" y agrega el flag `Negatoscopio` a `BP_GI_MundoMagico`; no se destruye (se puede releer). En `BeginPlay` lee `DA_Tuning.Negatoscopio_Activo`: si está apagado, agrega el flag solo y se destruye (la puerta queda sin cerrojo). Sin Event Tick.
