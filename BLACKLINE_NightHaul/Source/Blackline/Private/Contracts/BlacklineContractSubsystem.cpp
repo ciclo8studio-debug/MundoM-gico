@@ -17,6 +17,9 @@ UBlacklineContractSettings::UBlacklineContractSettings()
 	ContractTable = TSoftObjectPtr<UDataTable>(FSoftObjectPath(TEXT("/Game/Data/DT_BlacklineContracts.DT_BlacklineContracts")));
 	RadioStations = { TEXT("Radio Cooperativa"), TEXT("Radio Bio-Bio"), TEXT("ADN Radio"), TEXT("Radio Pudahuel"),
 		TEXT("Radio Futuro"), TEXT("Radio Corazon"), TEXT("Radio Agricultura"), TEXT("Radio Carolina"), TEXT("FM Dos") };
+	ContractMinigames.Add(FName(TEXT("C09")), FName(TEXT("sintonia")));  // cortar la radio de la casa del encargo
+	ContractMinigames.Add(FName(TEXT("C15")), FName(TEXT("forcejeo")));  // zafarse del guardia en la casa
+	ContractMinigames.Add(FName(TEXT("C18")), FName(TEXT("pestillos"))); // abrir el porton
 	ContractVehicles.Add(FName(TEXT("C06")), FName(TEXT("moto")));
 	ContractVehicles.Add(FName(TEXT("C07")), FName(TEXT("moto")));
 	ContractVehicles.Add(FName(TEXT("C11")), FName(TEXT("camion")));

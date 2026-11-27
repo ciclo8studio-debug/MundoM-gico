@@ -19,6 +19,9 @@ FBlacklineDecisionRow UBlacklineDecisionSubsystem::FactoryRow(FName Id, bool& bF
 	else if (S == TEXT("SABOTEAR_RADIO_OK"))    { R.DeltaRebeldia = 1; R.DeltaSospecha = -1; }
 	else if (S == TEXT("SABOTEAR_RADIO_FALLO")) { R.DeltaSospecha = 2; }
 	else if (S == TEXT("FORCEJEO_OK"))          { R.DeltaRebeldia = 1; R.DeltaSospecha = 1; }
+	else if (S == TEXT("FORCEJEO_FALLO"))       { R.DeltaSospecha = 1; }
+	else if (S == TEXT("PORTON_OK"))            { R.DeltaRebeldia = 1; }
+	else if (S == TEXT("PORTON_FALLO"))         { R.DeltaSospecha = 1; }
 	else if (S == TEXT("OBEDECER_RAPIDO")) { R.DeltaSospecha = -1; }
 	else if (S == TEXT("SABOTEAR_ENCARGO")){ R.DeltaRebeldia = 2; R.DeltaSospecha = 2; }
 	else { bFound = false; }

@@ -417,6 +417,10 @@ private:
 
 	UFUNCTION()
 	void HandleContractFinished(FName ContractID);
+	UFUNCTION()
+	void HandleDeliveryMinigameResult(bool bSuccess);
+	FName PendingMinigameContract;
+	TSet<FName> MinigamesPlayed;
 
 	int32 CreditsAtContractStart = 0;
 	void MovePlayerStartToStart();

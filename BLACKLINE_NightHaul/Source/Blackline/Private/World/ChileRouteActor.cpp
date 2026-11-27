@@ -686,6 +686,33 @@ void AChileRouteActor::HandleDogWellbeingChanged(float Wellbeing01)
 	}
 }
 
+void AChileRouteActor::HandleDeliveryMinigameResult(bool bSuccess)
+{
+	UGameInstance* GI = GetGameInstance();
+	UBlacklineMinigameSubsystem* MG = GI ? GI->GetSubsystem<UBlacklineMinigameSubsystem>() : nullptr;
+	if (!MG || PendingMinigameContract.IsNone() || bAwaitingDecision)
+	{
+		return;
+	}
+	MG->OnFinished.RemoveDynamic(this, &AChileRouteActor::HandleDeliveryMinigameResult);
+	const FName Contract = PendingMinigameContract;
+	PendingMinigameContract = NAME_None;
+	if (UBlacklineDecisionSubsystem* Dec = GI->GetSubsystem<UBlacklineDecisionSubsystem>())
+	{
+		switch (MG->GetMode())
+		{
+		case EMinigameMode::Tune:      Dec->ApplyChoice(FName(bSuccess ? TEXT("SABOTEAR_RADIO_OK") : TEXT("SABOTEAR_RADIO_FALLO"))); break;
+		case EMinigameMode::Struggle:  Dec->ApplyChoice(FName(bSuccess ? TEXT("FORCEJEO_OK") : TEXT("FORCEJEO_FALLO"))); break;
+		default:                       Dec->ApplyChoice(FName(bSuccess ? TEXT("PORTON_OK") : TEXT("PORTON_FALLO"))); break;
+		}
+	}
+	if (ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0)))
+	{
+		Van->ShowHudMessage(bSuccess ? NSLOCTEXT("Blackline", "HouseOk", "Lo logras. La Cofradia no se da cuenta.") : NSLOCTEXT("Blackline", "HouseFail", "Falla. Dejas rastro y La Cofradia sospecha."), 4.f);
+	}
+	HandleContractFinished(Contract); // sigue la entrega normal (prueba de vida y siguiente encargo)
+}
+
 void AChileRouteActor::HandleContractFinished(FName ContractID)
 {
 	UGameInstance* GI = GetGameInstance();
@@ -706,6 +733,37 @@ void AChileRouteActor::HandleContractFinished(FName ContractID)
 			GetWorldTimerManager().SetTimer(TravelTimer, this, &AChileRouteActor::RetryContract, 10.f, false);
 		}
 		return;
+	}
+
+	// Minijuego en la casa de la mision (circulo de entrega), solo en los encargos que lo piden.
+	if (GetDefault<UBlacklineContractSettings>()->bEnableMinigames && !MinigamesPlayed.Contains(ContractID))
+	{
+		const FName* Kind = GetDefault<UBlacklineContractSettings>()->ContractMinigames.Find(ContractID);
+		UBlacklineMinigameSubsystem* MG = GI ? GI->GetSubsystem<UBlacklineMinigameSubsystem>() : nullptr;
+		if (Kind && MG && !MG->IsActive())
+		{
+			MinigamesPlayed.Add(ContractID);
+			PendingMinigameContract = ContractID;
+			MG->OnFinished.RemoveDynamic(this, &AChileRouteActor::HandleDeliveryMinigameResult);
+			MG->OnFinished.AddDynamic(this, &AChileRouteActor::HandleDeliveryMinigameResult);
+			const FString K = Kind->ToString();
+			if (K == TEXT("sintonia"))
+			{
+				Van->ShowHudMessage(NSLOCTEXT("Blackline", "HouseTune", "LA CASA: corta la radio de La Cofradia. Alinea el dial (A / D o flechas) y corta con ENTER."), 6.f);
+				MG->BeginTune();
+			}
+			else if (K == TEXT("forcejeo"))
+			{
+				Van->ShowHudMessage(NSLOCTEXT("Blackline", "HouseStruggle", "LA CASA: un guardia te agarra. Contrarresta el tiron con A / D y da el remate con ENTER."), 6.f);
+				MG->BeginStruggle();
+			}
+			else
+			{
+				Van->ShowHudMessage(NSLOCTEXT("Blackline", "HouseLatch", "LA CASA: el porton tiene 3 pestillos. Detén el marcador en la zona verde con ENTER."), 6.f);
+				MG->Begin();
+			}
+			return;
+		}
 	}
 
 	FText Proof;
@@ -1025,7 +1083,7 @@ void AChileRouteActor::HandleArrest()
 	{
 		return;
 	}
-	if (!bSkipStruggle && GetDefault<UBlacklineContractSettings>()->bEnableMinigames)
+	if (!bSkipStruggle && GetDefault<UBlacklineContractSettings>()->bEnableMinigames && GetDefault<UBlacklineContractSettings>()->bArrestStruggle)
 	{
 		if (UBlacklineMinigameSubsystem* MG = GI->GetSubsystem<UBlacklineMinigameSubsystem>())
 		{
@@ -1117,6 +1175,7 @@ void AChileRouteActor::HandleLatchResult(bool bSuccess)
 		const UBlacklineMinigameSubsystem* MG = GI->GetSubsystem<UBlacklineMinigameSubsystem>();
 		if (MG && MG->GetMode() != EMinigameMode::Latches) { return; }
 	}
+	if (!bAwaitingDecision) { return; }
 	bLatchWon = bSuccess;
 	ResolveFinal(false);
 }

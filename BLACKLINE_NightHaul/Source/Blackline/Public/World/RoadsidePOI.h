@@ -91,6 +91,7 @@ private:
 	FName DecisionId;
 	FString HelpLabel;
 	bool bTuning = false;
+	bool bGasGamePlayed = false;
 	FTimerHandle PollTimer;
 	double LastInteractTime = -100.0;
 	bool bVanInside = false;

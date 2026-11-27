@@ -81,6 +81,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Rules")
 	bool bEnableMinigames = true;
 
+	/** Minijuego en el circulo de entrega de ciertos encargos (la casa de la mision): "pestillos", "sintonia" o "forcejeo". Se juega al entregar. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	TMap<FName, FName> ContractMinigames;
+
+	/** Forcejeo al ser arrestado. Apagado: los minijuegos solo salen en gasolineras y circulos de mision. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bArrestStruggle = false;
+
 	/** Campaña completa: los 25 encargos en orden (C01..C25). Apagado = campaña corta de 5 (un encargo por arco), la de la demo. */
 	UPROPERTY(Config, EditAnywhere, Category = "Rules")
 	bool bEnableFullCampaign = false;

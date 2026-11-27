@@ -1,6 +1,9 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.59 (los minijuegos solo en gasolineras y casas de mision)
+- **Reubicados:** los minijuegos ya no salen en el arresto ni en el auto varado. Ahora: **gasolinera** (al cargar combustible, una vez por bencinera) = Sintonia y Corte, y **circulo de entrega de ciertos encargos** (la casa de la mision) = `ContractMinigames` (por defecto C09 sintonia, C15 forcejeo, C18 pestillos) y el final de C21 = pestillos. El resultado aplica decisiones (`SABOTEAR_RADIO_*`, `FORCEJEO_*`, `PORTON_*`) y la entrega sigue normal. `bArrestStruggle` (apagado) conserva el forcejeo en el arresto.
+- Compila (Development). Sin probar en juego; los modos de prueba `-minigametest` ya no cubren este flujo.
 ### 2026-11-27 — v0.1.58 (-vignette=N)
 - **`-vignette=0..3`** muestra la viñeta de un final (0 Ruta Libre, 1 Lobo Solitario, 2 Pacto Amargo, 3 Linea Cortada) a los 5 s, solo para revisarla. Vistas en pantalla real: Ruta Libre y Lobo Solitario (lluvia, el solo junto al furgon, luz roja lejana) se leen bien. Pacto Amargo y Linea Cortada: sin ver todavia.
 ### 2026-11-27 — v0.1.57 (verificacion en pantalla de minijuegos y viñeta)
