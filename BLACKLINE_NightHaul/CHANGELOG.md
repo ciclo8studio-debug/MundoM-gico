@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.51 (viñetas de los 4 finales)
+- **Viñeta ilustrada** sobre el mensaje de cada final de `EvaluateEnding`: Ruta Libre (amanecer, aliados con faroles, Pancito en el furgon), Lobo Solitario (lluvia, el solo junto al furgon), Pacto Amargo (autos negros, emisario, Pancito tras barrotes) y Linea Cortada (noche, jaula vacia, estatica de radio). Dibujadas con formas en `BlacklineMinimapWidget` (sin assets, sin Tick); son **provisionales**: se reemplazan por laminas cuando existan. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.50 (campaña completa de 25 encargos)
 - **`bEnableFullCampaign`** (Project Settings > Blackline Contracts, apagado por defecto): la campaña recorre C01 a C25 en orden. Los encargos del arco 5 que no son el ultimo dan una prueba de vida y siguen; el final (decisiones, minijuego, 4 finales) solo se dispara en el ultimo. Apagado: campaña corta de 5, la de la demo, sin cambios. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.49 (minijuego Tiron y Contrapeso)

@@ -52,6 +52,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Decisions")
 	void ResetDecisions();
 
+	/** Viñeta del final: la dibuja el widget del minimapa mientras este activa. */
+	void ShowEndingVignette(EBlacklineEnding E) { ActiveEnding = E; bVignette = true; }
+	bool IsVignetteActive() const { return bVignette; }
+	EBlacklineEnding GetActiveEnding() const { return ActiveEnding; }
+
 	UFUNCTION(BlueprintCallable, Category = "Decisions")
 	void SaveToSlot() const;
 
@@ -70,6 +75,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Decisions") bool Aliado_Informante = false;
 
 private:
+	EBlacklineEnding ActiveEnding = EBlacklineEnding::LineaCortada;
+	bool bVignette = false;
+
 	static FBlacklineDecisionRow FactoryRow(FName Id, bool& bFound);
 
 	UPROPERTY(Transient)

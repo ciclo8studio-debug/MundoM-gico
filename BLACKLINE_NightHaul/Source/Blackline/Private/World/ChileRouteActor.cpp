@@ -1088,7 +1088,10 @@ void AChileRouteActor::ResolveFinal(bool bCallPolice)
 		UBlacklineContractSubsystem* C = GI->GetSubsystem<UBlacklineContractSubsystem>();
 		const float Dog = C ? FMath::Min(C->GetDogWellbeing01(), DecisionPatience01 >= 0.5f ? 1.f : 0.45f) : DecisionPatience01;
 		const float DogAfter = bLatchWon ? Dog : Dog - 0.25f; // jaula mal abierta: Pancito sufre
-		Message = UBlacklineDecisionSubsystem::EndingText(GI->GetSubsystem<UBlacklineDecisionSubsystem>()->EvaluateEnding(DogAfter, true));
+		UBlacklineDecisionSubsystem* DecSub = GI->GetSubsystem<UBlacklineDecisionSubsystem>();
+		const EBlacklineEnding Ending = DecSub->EvaluateEnding(DogAfter, true);
+		DecSub->ShowEndingVignette(Ending);
+		Message = UBlacklineDecisionSubsystem::EndingText(Ending);
 	}
 	else
 	{

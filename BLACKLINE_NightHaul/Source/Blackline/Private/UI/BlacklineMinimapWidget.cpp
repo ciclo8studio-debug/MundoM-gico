@@ -12,6 +12,7 @@
 #include "Vehicle/BlacklineVanPawn.h"
 #include "UI/BlacklineIntroSubsystem.h"
 #include "UI/BlacklineMinigameSubsystem.h"
+#include "Contracts/BlacklineDecisionSubsystem.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Data/BlacklineVehicleProfile.h"
 #include "World/ChileRouteActor.h"
@@ -203,6 +204,84 @@ int32 UBlacklineMinimapWidget::NativePaint(const FPaintArgs& Args, const FGeomet
 					FString(TEXT("ENTER / Espacio / A: detener")), FCoreStyle::GetDefaultFontStyle("Regular", 14), ESlateDrawEffect::None, FLinearColor(0.8f, 0.8f, 0.85f, 0.9f));
 				++Layer;
 			}
+		}
+	}
+
+	// Viñeta ilustrada del final (dibujada con formas; se reemplaza por laminas cuando existan).
+	if (const UGameInstance* VGI = GetGameInstance())
+	{
+		const UBlacklineDecisionSubsystem* Dec = VGI->GetSubsystem<UBlacklineDecisionSubsystem>();
+		if (Dec && Dec->IsVignetteActive())
+		{
+			const FVector2f Screen = AllottedGeometry.GetLocalSize();
+			const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+			const float W = FMath::Min(640.f, Screen.X * 0.55f), H = W * 9.f / 16.f, U = W / 100.f;
+			const FVector2f O((Screen.X - W) * 0.5f, Screen.Y * 0.06f);
+			auto V = [&](float X, float Y, float Wd, float Ht, const FLinearColor& C)
+			{
+				FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(Wd * U, Ht * U), FSlateLayoutTransform(O + FVector2f(X * U, Y * U))), WhiteB, ESlateDrawEffect::None, C);
+			};
+			const EBlacklineEnding E = Dec->GetActiveEnding();
+			V(-2.f, -2.f, 104.f, 60.f, FLinearColor::Black); ++Layer; // marco
+			const FLinearColor Sky = E == EBlacklineEnding::RutaLibre ? FLinearColor(0.95f, 0.62f, 0.32f) : E == EBlacklineEnding::LoboSolitario ? FLinearColor(0.16f, 0.2f, 0.3f)
+				: E == EBlacklineEnding::PactoAmargo ? FLinearColor(0.32f, 0.07f, 0.07f) : FLinearColor(0.03f, 0.04f, 0.07f);
+			V(0.f, 0.f, 100.f, 56.25f, Sky); ++Layer;
+			V(0.f, 38.f, 100.f, 18.25f, FLinearColor(0.07f, 0.07f, 0.08f)); // calzada
+			V(0.f, 46.f, 100.f, 0.8f, FLinearColor(0.8f, 0.75f, 0.4f, 0.8f)); // linea central
+			++Layer;
+			const FLinearColor VanC(0.28f, 0.33f, 0.4f);
+			auto Van2 = [&](float X, float Y, float S)
+			{
+				V(X, Y, 22.f * S, 8.f * S, VanC); V(X + 14.f * S, Y - 4.f * S, 8.f * S, 4.f * S, VanC * 0.8f);
+				V(X + 15.5f * S, Y - 3.f * S, 5.f * S, 2.5f * S, FLinearColor(0.55f, 0.7f, 0.8f)); // parabrisas
+				V(X + 2.f * S, Y + 7.f * S, 4.f * S, 3.f * S, FLinearColor::Black); V(X + 15.f * S, Y + 7.f * S, 4.f * S, 3.f * S, FLinearColor::Black);
+			};
+			auto Person = [&](float X, float Y, float S, const FLinearColor& C)
+			{
+				V(X, Y, 2.2f * S, 5.f * S, C); V(X + 0.2f * S, Y - 2.f * S, 1.8f * S, 1.8f * S, FLinearColor(0.8f, 0.65f, 0.5f));
+			};
+			auto Dog = [&](float X, float Y, float S)
+			{
+				const FLinearColor Canela(0.78f, 0.47f, 0.17f);
+				V(X, Y, 4.f * S, 2.2f * S, Canela); V(X + 3.4f * S, Y - 1.4f * S, 1.8f * S, 1.8f * S, Canela); V(X + 3.6f * S, Y - 2.2f * S, 0.7f * S, 1.0f * S, Canela * 0.7f);
+			};
+			if (E == EBlacklineEnding::RutaLibre)
+			{
+				V(70.f, 14.f, 12.f, 12.f, FLinearColor(1.f, 0.85f, 0.45f)); // sol
+				Van2(38.f, 40.f, 1.f); Dog(50.f, 35.5f, 1.f);
+				for (const float X : {12.f, 22.f, 75.f, 86.f})
+				{
+					Person(X, 32.f, 1.4f, FLinearColor(0.25f, 0.2f, 0.18f)); V(X + 2.6f, 33.f, 1.4f, 1.4f, FLinearColor(1.f, 0.9f, 0.4f)); // faroles
+				}
+			}
+			else if (E == EBlacklineEnding::LoboSolitario)
+			{
+				for (int32 i = 0; i < 28; ++i) { V(static_cast<float>((i * 37) % 100), static_cast<float>((i * 53) % 40), 0.2f, 2.6f, FLinearColor(0.6f, 0.7f, 0.85f, 0.5f)); } // lluvia
+				Van2(40.f, 40.f, 1.f); Dog(52.f, 35.5f, 1.f);
+				Person(30.f, 36.f, 1.3f, FLinearColor(0.1f, 0.1f, 0.12f)); // el solo, de pie junto al furgon
+				V(88.f, 36.f, 1.5f, 1.5f, FLinearColor(1.f, 0.4f, 0.3f)); // luz lejana
+			}
+			else if (E == EBlacklineEnding::PactoAmargo)
+			{
+				V(2.f, 40.f, 26.f, 9.f, FLinearColor(0.02f, 0.02f, 0.03f)); V(72.f, 40.f, 26.f, 9.f, FLinearColor(0.02f, 0.02f, 0.03f)); // autos negros
+				V(24.f, 43.f, 2.f, 2.f, FLinearColor(1.f, 0.2f, 0.2f)); V(72.f, 43.f, 2.f, 2.f, FLinearColor(1.f, 0.2f, 0.2f));
+				Van2(38.f, 40.f, 1.f);
+				Person(30.f, 33.f, 1.5f, FLinearColor(0.02f, 0.02f, 0.02f)); // el emisario, de negro
+				Dog(54.f, 35.5f, 1.f);
+				for (int32 i = 0; i < 5; ++i) { V(52.f + i * 1.6f, 30.f, 0.3f, 8.f, FLinearColor(0.7f, 0.7f, 0.72f)); } // barrotes
+			}
+			else
+			{
+				Van2(8.f, 40.f, 0.8f);
+				V(58.f, 28.f, 18.f, 14.f, FLinearColor(0.18f, 0.18f, 0.2f)); V(60.f, 30.f, 14.f, 10.f, Sky); // jaula vacia
+				for (int32 i = 0; i < 4; ++i) { V(61.f + i * 3.5f, 30.f, 0.3f, 10.f, FLinearColor(0.4f, 0.4f, 0.42f)); }
+				for (int32 i = 0; i < 18; ++i) // estatica de radio
+				{
+					const int32 K = static_cast<int32>(FPlatformTime::Seconds() * 6.0) + i * 7;
+					V(static_cast<float>((K * 31) % 90), 4.f + static_cast<float>((K * 17) % 20), 6.f, 0.4f, FLinearColor(0.7f, 0.7f, 0.75f, 0.35f));
+				}
+			}
+			++Layer;
 		}
 	}
 

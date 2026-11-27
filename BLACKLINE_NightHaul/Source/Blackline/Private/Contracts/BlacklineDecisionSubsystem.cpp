@@ -106,6 +106,7 @@ void UBlacklineDecisionSubsystem::ResetDecisions()
 	SolidaridadRuta = RebeldiaCofradia = SospechaCofradia = 0;
 	Aliado_Mecanico = Aliado_Vendedora = Aliado_Camionero = Aliado_Informante = false;
 	Taken.Reset();
+	bVignette = false;
 }
 
 void UBlacklineDecisionSubsystem::SaveToSlot() const
