@@ -221,6 +221,35 @@ void AChileRouteActor::BeginPlay()
 						GetWorldTimerManager().SetTimer(AutoPilotTimer, this, &AChileRouteActor::AutoPilotTick, 0.1f, true);
 					}), 8.f, false);
 				}
+				if (FParse::Param(FCommandLine::Get(), TEXT("finaltest")))
+				{
+					// Prueba del final sin conducir: ayuda a los 4, llega al final, juega los 3 pestillos solo y registra el final elegido.
+					GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateLambda([this]()
+					{
+						if (UGameInstance* GI = GetGameInstance())
+						{
+							if (UBlacklineDecisionSubsystem* Dec = GI->GetSubsystem<UBlacklineDecisionSubsystem>())
+							{
+								for (const TCHAR* Id : {TEXT("AYUDA_MECANICO"), TEXT("AYUDA_VENDEDORA"), TEXT("AYUDA_CAMIONERO"), TEXT("AYUDA_INFORMANTE")})
+								{
+									Dec->ApplyChoice(FName(Id));
+								}
+							}
+						}
+						BeginFinalDecision(0.8f);
+						GetWorldTimerManager().SetTimer(TravelTimer, FTimerDelegate::CreateLambda([this]() { ResolveFinal(false); }), 2.f, false);
+						GetWorldTimerManager().SetTimer(AutoPilotTimer, FTimerDelegate::CreateLambda([this]()
+						{
+							if (const UGameInstance* G2 = GetGameInstance())
+							{
+								if (UBlacklineMinigameSubsystem* MG = G2->GetSubsystem<UBlacklineMinigameSubsystem>())
+								{
+									if (MG->IsActive()) { MG->Press(); }
+								}
+							}
+						}), 0.1f, true);
+					}), 5.f, false);
+				}
 				InputComponent->BindKey(EKeys::H, IE_Pressed, this, &AChileRouteActor::ToggleHelp);
 				InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AChileRouteActor::CycleRadioStation);
 				// Pantalla de inicio: solo actuan con el menu abierto, y no le quitan la tecla al furgon.
@@ -1099,6 +1128,7 @@ void AChileRouteActor::ResolveFinal(bool bCallPolice)
 			? NSLOCTEXT("Blackline", "EndGood", "RESCATE: el Arriero abre una puerta. Pancito corre a la cabina y se sube al asiento del copiloto. FIN.")
 			: NSLOCTEXT("Blackline", "EndCost", "Llegas tarde: Pancito esta debil, pero vivo, y vuelve contigo. Final con costo. FIN.");
 	}
+	UE_LOG(LogBlackline, Log, TEXT("FINAL: %s"), *Message.ToString());
 	Van->ShowHudMessage(FText::Format(NSLOCTEXT("Blackline", "EndWithRestart", "{0}  [ENTER: nueva partida]"), Message), 38.f);
 	ScheduleNewRun();
 }

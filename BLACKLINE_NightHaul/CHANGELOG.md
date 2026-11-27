@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.52 (prueba automatica del final)
+- **`-finaltest`** (parametro de prueba): a los 5 s aplica las 4 ayudas, salta al final y juega solo los pestillos; el log registra `Decision ...`, `Minijuego ...` y `FINAL: ...`. Verificado en la build Development v0.1.52 (sin pantalla): 4 decisiones aplicadas (Solidaridad 4, 4 aliados), el minijuego corrio y termino, y el evaluador dio RUTA LIBRE. Sigue sin verificarse el dibujo de las viñetas y los minijuegos en pantalla.
 ### 2026-11-27 — v0.1.51 (viñetas de los 4 finales)
 - **Viñeta ilustrada** sobre el mensaje de cada final de `EvaluateEnding`: Ruta Libre (amanecer, aliados con faroles, Pancito en el furgon), Lobo Solitario (lluvia, el solo junto al furgon), Pacto Amargo (autos negros, emisario, Pancito tras barrotes) y Linea Cortada (noche, jaula vacia, estatica de radio). Dibujadas con formas en `BlacklineMinimapWidget` (sin assets, sin Tick); son **provisionales**: se reemplazan por laminas cuando existan. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.50 (campaña completa de 25 encargos)
