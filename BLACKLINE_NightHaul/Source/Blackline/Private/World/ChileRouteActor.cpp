@@ -253,20 +253,13 @@ void AChileRouteActor::BeginPlay()
 				}
 				if (FParse::Param(FCommandLine::Get(), TEXT("minigametest")))
 				{
-					// Prueba del cableado de Sintonia y Corte (punto del informante) y Tiron y Contrapeso (arresto), con un bot que gana.
+					// Prueba del flujo nuevo con un bot que gana: bencinera (Sintonia y Corte) y entrega de C18 (Tres Pestillos en la casa).
 					GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateLambda([this]()
 					{
 						ABlacklineVanPawn* V = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0));
 						for (ARoadsidePOI* P : POIs)
 						{
-							if (P && P->GetKind() == EPoiKind::Help && V)
-							{
-								P->TryInteract(V); // empieza Sintonia y Corte solo si es el punto del informante
-								if (UBlacklineMinigameSubsystem* MG = GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>())
-								{
-									if (MG->IsActive()) { break; }
-								}
-							}
+							if (P && P->GetKind() == EPoiKind::GasStation && V) { P->TryInteract(V); break; }
 						}
 						GetWorldTimerManager().SetTimer(AutoPilotTimer, FTimerDelegate::CreateLambda([this]()
 						{
@@ -278,13 +271,14 @@ void AChileRouteActor::BeginPlay()
 					}), 5.f, false);
 					GetWorldTimerManager().SetTimer(TravelTimer, FTimerDelegate::CreateLambda([this]()
 					{
-						HandleArrest(); // empieza Tiron y Contrapeso
-					}), 10.f, false);
+						if (UBlacklineContractSubsystem* C = GetGameInstance()->GetSubsystem<UBlacklineContractSubsystem>()) { C->AddCredits(100); }
+						HandleContractFinished(FName(TEXT("C18"))); // entrega de C18: pestillos en la casa
+					}), 12.f, false);
 					FTimerHandle Check;
 					GetWorldTimerManager().SetTimer(Check, FTimerDelegate::CreateLambda([this]()
 					{
-						UE_LOG(LogBlackline, Log, TEXT("MINIGAMETEST: dilacion=%.2f arrestos=%d"), UGameplayStatics::GetGlobalTimeDilation(this), ArrestCount);
-					}), 16.f, false);
+						UE_LOG(LogBlackline, Log, TEXT("MINIGAMETEST: dilacion=%.2f"), UGameplayStatics::GetGlobalTimeDilation(this));
+					}), 20.f, false);
 				}
 				if (FParse::Param(FCommandLine::Get(), TEXT("finaltest")))
 				{
