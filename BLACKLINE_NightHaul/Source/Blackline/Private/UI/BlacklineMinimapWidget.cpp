@@ -119,8 +119,37 @@ int32 UBlacklineMinimapWidget::NativePaint(const FPaintArgs& Args, const FGeomet
 	{
 		if (UBlacklineMinigameSubsystem* MG = MGI->GetSubsystem<UBlacklineMinigameSubsystem>())
 		{
+			MG->UpdateInput(GetOwningPlayer());
 			MG->CheckTimeout();
-			if (MG->IsActive())
+			if (MG->IsActive() && MG->GetMode() == EMinigameMode::Tune)
+			{
+				const FVector2f Screen = AllottedGeometry.GetLocalSize();
+				const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+				const float BarW = FMath::Min(720.f, Screen.X * 0.7f), BarH = 46.f;
+				const FVector2f P0((Screen.X - BarW) * 0.5f, Screen.Y * 0.62f);
+				auto R2 = [&](const FVector2f& Pos, const FVector2f& Size, const FLinearColor& C)
+				{
+					FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), WhiteB, ESlateDrawEffect::None, C);
+				};
+				const float Interf = MG->GetInterference01();
+				R2(P0 - FVector2f(14.f, 70.f), FVector2f(BarW + 28.f, BarH + 130.f), FLinearColor(0.f, 0.f, 0.f, 0.6f));
+				++Layer;
+				R2(P0, FVector2f(BarW, BarH), FLinearColor(0.12f, 0.13f, 0.16f, 1.f));
+				++Layer;
+				const float TW = BarW * MG->GetTuneTolerance01() * 2.f;
+				R2(P0 + FVector2f(BarW * MG->GetTarget01() - TW * 0.5f, 0.f), FVector2f(TW, BarH), FLinearColor(0.2f, 0.85f, 0.35f, 0.55f));
+				++Layer;
+				R2(P0 + FVector2f(BarW * MG->GetDial01() - 3.f, -8.f), FVector2f(6.f, BarH + 16.f), MG->WasLastMiss() ? FLinearColor(1.f, 0.2f, 0.2f, 1.f) : FLinearColor(1.f, 0.93f, 0.6f, 1.f));
+				++Layer;
+				R2(P0 + FVector2f(0.f, BarH + 12.f), FVector2f(BarW * Interf, 10.f), FLinearColor(0.9f, 0.2f + 0.3f * (1.f - Interf), 0.15f, 1.f)); // interferencia
+				++Layer;
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(BarW, 30.f), FSlateLayoutTransform(P0 - FVector2f(0.f, 56.f))),
+					FString::Printf(TEXT("SINTONIA Y CORTE        %.1f s"), MG->GetSecondsLeft()), FCoreStyle::GetDefaultFontStyle("Bold", 22), ESlateDrawEffect::None, FLinearColor(1.f, 0.93f, 0.7f, 1.f));
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(BarW, 24.f), FSlateLayoutTransform(P0 + FVector2f(0.f, BarH + 32.f))),
+					FString(TEXT("A / D o flechas: mover el dial      ENTER / Espacio / A: cortar")), FCoreStyle::GetDefaultFontStyle("Regular", 14), ESlateDrawEffect::None, FLinearColor(0.8f, 0.8f, 0.85f, 0.9f));
+				++Layer;
+			}
+			else if (MG->IsActive())
 			{
 				const FVector2f Screen = AllottedGeometry.GetLocalSize();
 				const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("GenericWhiteBox");

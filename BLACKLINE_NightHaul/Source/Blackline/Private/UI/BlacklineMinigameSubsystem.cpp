@@ -4,6 +4,8 @@
 #include "Engine/World.h"
 #include "GameFramework/WorldSettings.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
 
 void UBlacklineMinigameSubsystem::Deinitialize()
 {
@@ -21,14 +23,13 @@ void UBlacklineMinigameSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-void UBlacklineMinigameSubsystem::Begin()
+void UBlacklineMinigameSubsystem::StartCommon()
 {
-	if (bActive) { return; }
 	bActive = true;
 	LatchesOpen = 0;
 	Lost = 0.f;
 	StartTime = FPlatformTime::Seconds();
-	NewZone();
+	LastInputTime = StartTime;
 	if (const UGameInstance* GI = GetGameInstance())
 	{
 		if (UWorld* W = GI->GetWorld())
@@ -36,6 +37,36 @@ void UBlacklineMinigameSubsystem::Begin()
 			UGameplayStatics::SetGlobalTimeDilation(W, TimeDilation);
 		}
 	}
+}
+
+void UBlacklineMinigameSubsystem::Begin()
+{
+	if (bActive) { return; }
+	Mode = EMinigameMode::Latches;
+	StartCommon();
+	NewZone();
+}
+
+void UBlacklineMinigameSubsystem::BeginTune()
+{
+	if (bActive) { return; }
+	Mode = EMinigameMode::Tune;
+	StartCommon();
+	Target01 = FMath::FRandRange(0.15f, 0.85f);
+	do { Dial01 = FMath::FRandRange(0.05f, 0.95f); } while (FMath::Abs(Dial01 - Target01) < 0.3f); // arranca lejos de la emisora
+}
+
+void UBlacklineMinigameSubsystem::UpdateInput(const APlayerController* PC)
+{
+	const double Now = FPlatformTime::Seconds();
+	const float Dt = static_cast<float>(FMath::Min(Now - LastInputTime, 0.1));
+	LastInputTime = Now;
+	if (!bActive || Mode != EMinigameMode::Tune || !PC) { return; }
+	float Dir = 0.f;
+	if (PC->IsInputKeyDown(EKeys::Left) || PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Gamepad_DPad_Left)) { Dir -= 1.f; }
+	if (PC->IsInputKeyDown(EKeys::Right) || PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Gamepad_DPad_Right)) { Dir += 1.f; }
+	Dir += PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
+	Dial01 = FMath::Clamp(Dial01 + FMath::Clamp(Dir, -1.f, 1.f) * 0.45f * Dt, 0.f, 1.f); // cruza el dial en ~2,2 s
 }
 
 void UBlacklineMinigameSubsystem::NewZone()
@@ -60,6 +91,20 @@ float UBlacklineMinigameSubsystem::GetSecondsLeft() const
 void UBlacklineMinigameSubsystem::Press()
 {
 	if (!bActive) { return; }
+	if (Mode == EMinigameMode::Tune)
+	{
+		if (FMath::Abs(Dial01 - Target01) <= TuneTol01)
+		{
+			Finish(true);
+		}
+		else
+		{
+			Lost += MissPenaltySeconds;
+			LastMissTime = FPlatformTime::Seconds();
+			CheckTimeout();
+		}
+		return;
+	}
 	if (FMath::Abs(GetMarker01() - ZoneCenter01) <= ZoneHalf01)
 	{
 		if (++LatchesOpen >= 3)
@@ -95,6 +140,6 @@ void UBlacklineMinigameSubsystem::Finish(bool bSuccess)
 			UGameplayStatics::SetGlobalTimeDilation(W, 1.f);
 		}
 	}
-	UE_LOG(LogBlackline, Log, TEXT("Minijuego pestillos: %s (%d/3)"), bSuccess ? TEXT("exito") : TEXT("fallo"), LatchesOpen);
+	UE_LOG(LogBlackline, Log, TEXT("Minijuego %s: %s"), Mode == EMinigameMode::Tune ? TEXT("sintonia") : TEXT("pestillos"), bSuccess ? TEXT("exito") : TEXT("fallo"));
 	OnFinished.Broadcast(bSuccess);
 }

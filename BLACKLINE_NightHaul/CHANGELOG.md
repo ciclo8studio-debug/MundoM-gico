@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.48 (minijuego Sintonia y Corte)
+- **Sintonia y Corte** (modo `Tune` de `UBlacklineMinigameSubsystem`): dial (A / D, flechas o cruceta) contra una emisora escondida; cortar con ENTER / Espacio / A antes de que la interferencia llegue al maximo (6 s, camara lenta 0,3; fallo = -1 s). Se juega en el punto de ayuda del informante: exito = Rebeldia +1, Sospecha -1; fallo = Sospecha +2 (el informante ayuda igual). Interruptor `bEnableMinigames`. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.47 (minijuego Tres Pestillos al Limite)
 - **Minijuego de la jaula de Pancito** (`UBlacklineMinigameSubsystem`): antes del final de entregar la carga, un marcador que va y viene; detenerlo en la zona verde con ENTER / Espacio / A. 3 pestillos en 6 s (zona mas chica y marcador mas rapido en cada uno; cada fallo resta 1 s). Camara lenta con Time Dilation 0,3 mientras dura (se restaura siempre). Si fallas, Pancito pierde 0,25 de bienestar al evaluar el final. Se dibuja en `BlacklineMinimapWidget`, sin Tick ni assets. Interruptor `bEnableMinigames`.
 - Compila (Development); sin probar en juego. Pendiente: Sintonia y Corte, Tiron y Contrapeso.

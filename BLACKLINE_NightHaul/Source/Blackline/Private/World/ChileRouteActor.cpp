@@ -953,6 +953,11 @@ void AChileRouteActor::BeginFinalDecision(float Patience01)
 
 void AChileRouteActor::HandleLatchResult(bool bSuccess)
 {
+	if (const UGameInstance* GI = GetGameInstance())
+	{
+		const UBlacklineMinigameSubsystem* MG = GI->GetSubsystem<UBlacklineMinigameSubsystem>();
+		if (MG && MG->GetMode() != EMinigameMode::Latches) { return; }
+	}
 	bLatchWon = bSuccess;
 	ResolveFinal(false);
 }

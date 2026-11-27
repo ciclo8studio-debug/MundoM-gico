@@ -7,6 +7,9 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "BlacklineMinigameSubsystem.generated.h"
 
+UENUM(BlueprintType)
+enum class EMinigameMode : uint8 { Latches, Tune };
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMinigameFinished, bool, bSuccess);
 
 UCLASS()
@@ -20,6 +23,19 @@ public:
 	/** Empieza los 3 pestillos. Un pestillo = detener el marcador dentro de la zona verde. */
 	UFUNCTION(BlueprintCallable, Category = "Minigame")
 	void Begin();
+
+	/** "Sintonia y Corte": alinea el dial con la emisora (flechas / A D / cruceta) y corta con ENTER antes de que suba la interferencia. */
+	UFUNCTION(BlueprintCallable, Category = "Minigame")
+	void BeginTune();
+
+	/** Mueve el dial segun las teclas (lo llama el widget al pintar, con el reloj real). */
+	void UpdateInput(const class APlayerController* PC);
+
+	EMinigameMode GetMode() const { return Mode; }
+	float GetDial01() const { return Dial01; }
+	float GetTarget01() const { return Target01; }
+	float GetTuneTolerance01() const { return TuneTol01; }
+	float GetInterference01() const { return 1.f - GetSecondsLeft() / FMath::Max(0.1f, DurationSeconds); }
 
 	/** Boton de accion (ENTER / Espacio / A). */
 	UFUNCTION(BlueprintCallable, Category = "Minigame")
@@ -55,9 +71,15 @@ public:
 
 private:
 	void NewZone();
+	void StartCommon();
 	void Finish(bool bSuccess);
 
 	bool bActive = false;
+	EMinigameMode Mode = EMinigameMode::Latches;
+	float Dial01 = 0.5f;
+	float Target01 = 0.5f;
+	float TuneTol01 = 0.05f;
+	double LastInputTime = 0.0;
 	int32 LatchesOpen = 0;
 	double StartTime = 0.0;
 	double CycleStart = 0.0;

@@ -8,6 +8,8 @@
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
 #include "Contracts/BlacklineDecisionSubsystem.h"
+#include "Contracts/BlacklineContractSubsystem.h"
+#include "UI/BlacklineMinigameSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -131,7 +133,18 @@ void ARoadsidePOI::TryInteract(ABlacklineVanPawn* Van)
 	if (Kind == EPoiKind::Help)
 	{
 		UBlacklineDecisionSubsystem* Dec = GetGameInstance() ? GetGameInstance()->GetSubsystem<UBlacklineDecisionSubsystem>() : nullptr;
-		if (Dec && Dec->ApplyChoice(DecisionId))
+		UBlacklineMinigameSubsystem* MG = GetGameInstance() ? GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>() : nullptr;
+		if (DecisionId == FName(TEXT("AYUDA_INFORMANTE")) && MG && Dec && !Dec->HasTaken(DecisionId) && !MG->IsActive()
+			&& GetDefault<UBlacklineContractSettings>()->bEnableMinigames)
+		{
+			// El informante pide cortar la radio de La Cofradia: Sintonia y Corte.
+			bTuning = true;
+			MG->OnFinished.RemoveDynamic(this, &ARoadsidePOI::HandleTuneResult);
+			MG->OnFinished.AddDynamic(this, &ARoadsidePOI::HandleTuneResult);
+			Van->ShowHudMessage(LOCTEXT("TuneHint", "SINTONIA Y CORTE: alinea el dial con la emisora (A / D o flechas) y corta con ENTER antes de que suba la interferencia."), 6.f);
+			MG->BeginTune();
+		}
+		else if (Dec && Dec->ApplyChoice(DecisionId))
 		{
 			Van->ShowHudMessage(FText::Format(LOCTEXT("HelpDone", "Ayudas: {0}. Pierdes tiempo, ganas un aliado en la ruta."), FText::FromString(HelpLabel)), 6.f);
 		}
@@ -199,6 +212,30 @@ void ARoadsidePOI::AddSign(const FVector& PosCm, const FString& Text, const FCol
 	T->SetHorizontalAlignment(EHTA_Center);
 	T->SetVerticalAlignment(EVRTA_TextCenter);
 	T->RegisterComponent();
+}
+
+void ARoadsidePOI::HandleTuneResult(bool bSuccess)
+{
+	if (!bTuning) { return; }
+	bTuning = false;
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (UBlacklineMinigameSubsystem* MG = GI->GetSubsystem<UBlacklineMinigameSubsystem>())
+		{
+			MG->OnFinished.RemoveDynamic(this, &ARoadsidePOI::HandleTuneResult);
+		}
+		if (UBlacklineDecisionSubsystem* Dec = GI->GetSubsystem<UBlacklineDecisionSubsystem>())
+		{
+			Dec->ApplyChoice(DecisionId);
+			Dec->ApplyChoice(bSuccess ? FName(TEXT("SABOTEAR_RADIO_OK")) : FName(TEXT("SABOTEAR_RADIO_FALLO")));
+		}
+	}
+	if (ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0)))
+	{
+		Van->ShowHudMessage(bSuccess
+			? LOCTEXT("TuneOk", "Radio cortada. La Cofradia pierde la señal un rato. Tienes un aliado mas.")
+			: LOCTEXT("TuneFail", "La señal se cuela y La Cofradia lo nota. Sospechan de ti, pero el informante igual te ayuda."), 6.f);
+	}
 }
 
 void ARoadsidePOI::BuildHelp(FName InDecisionId, const FString& InLabel)

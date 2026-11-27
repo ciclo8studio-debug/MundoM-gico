@@ -40,6 +40,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "POI")
 	void TryInteract(ABlacklineVanPawn* Van);
 
+	UFUNCTION()
+	void HandleTuneResult(bool bSuccess);
+
 	UFUNCTION(BlueprintPure, Category = "POI")
 	EPoiKind GetKind() const { return Kind; }
 
@@ -87,6 +90,7 @@ private:
 	EPoiKind Kind = EPoiKind::GasStation;
 	FName DecisionId;
 	FString HelpLabel;
+	bool bTuning = false;
 	FTimerHandle PollTimer;
 	double LastInteractTime = -100.0;
 	bool bVanInside = false;
