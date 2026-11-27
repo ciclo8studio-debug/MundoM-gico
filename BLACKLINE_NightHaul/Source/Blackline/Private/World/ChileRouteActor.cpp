@@ -838,10 +838,17 @@ void AChileRouteActor::ArrestTick()
 {
 	const UPursuitDirectorSubsystem* Pursuit = UPursuitDirectorSubsystem::Get(this);
 	ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0));
-	if (!Pursuit || !Van || Pursuit->GetState() != EPursuitState::Hunting)
+	if (!Pursuit || !Van || Pursuit->GetState() != EPursuitState::Hunting || GetWorld()->GetTimeSeconds() < ArrestGraceUntil)
 	{
 		ArrestSeconds = 0.f;
 		return;
+	}
+	if (const UGameInstance* MGI = GetGameInstance())
+	{
+		if (const UBlacklineMinigameSubsystem* MG = MGI->GetSubsystem<UBlacklineMinigameSubsystem>())
+		{
+			if (MG->IsActive()) { return; }
+		}
 	}
 
 	int32 Near = 0;
@@ -873,6 +880,43 @@ void AChileRouteActor::ArrestTick()
 	}
 }
 
+void AChileRouteActor::HandleStruggleResult(bool bSuccess)
+{
+	UGameInstance* GI = GetGameInstance();
+	UBlacklineMinigameSubsystem* MG = GI ? GI->GetSubsystem<UBlacklineMinigameSubsystem>() : nullptr;
+	if (!MG || MG->GetMode() != EMinigameMode::Struggle)
+	{
+		return;
+	}
+	MG->OnFinished.RemoveDynamic(this, &AChileRouteActor::HandleStruggleResult);
+	if (bSuccess)
+	{
+		if (UPursuitDirectorSubsystem* Pursuit = UPursuitDirectorSubsystem::Get(this))
+		{
+			Pursuit->StopPursuit();
+		}
+		if (Checkpoint)
+		{
+			Checkpoint->ResetCheckpoint();
+		}
+		ArrestSeconds = 0.f;
+		ArrestGraceUntil = GetWorld()->GetTimeSeconds() + 10.0;
+		if (UBlacklineDecisionSubsystem* Dec = GI->GetSubsystem<UBlacklineDecisionSubsystem>())
+		{
+			Dec->ApplyChoice(FName(TEXT("FORCEJEO_OK")));
+		}
+		if (ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0)))
+		{
+			Van->ShowHudMessage(NSLOCTEXT("Blackline", "StruggleOk", "TE ZAFAS: das un tiron, sales de entre los policias y arrancas. La Cofradia se entera."), 6.f);
+		}
+	}
+	else
+	{
+		bSkipStruggle = true;
+		HandleArrest();
+	}
+}
+
 void AChileRouteActor::HandleArrest()
 {
 	ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0));
@@ -882,6 +926,22 @@ void AChileRouteActor::HandleArrest()
 	{
 		return;
 	}
+	if (!bSkipStruggle && GetDefault<UBlacklineContractSettings>()->bEnableMinigames)
+	{
+		if (UBlacklineMinigameSubsystem* MG = GI->GetSubsystem<UBlacklineMinigameSubsystem>())
+		{
+			if (!MG->IsActive())
+			{
+				// Forcejeo: contrarresta el tiron y da el golpe de remate para zafarte.
+				MG->OnFinished.RemoveDynamic(this, &AChileRouteActor::HandleStruggleResult);
+				MG->OnFinished.AddDynamic(this, &AChileRouteActor::HandleStruggleResult);
+				Van->ShowHudMessage(NSLOCTEXT("Blackline", "StruggleHint", "TE AGARRAN: contrarresta el tiron con A / D para mantener la barra en la banda; cuando se llene, golpe de remate con ENTER."), 6.f);
+				MG->BeginStruggle();
+			}
+			return;
+		}
+	}
+	bSkipStruggle = false;
 	++ArrestCount;
 
 	if (UPursuitDirectorSubsystem* Pursuit = UPursuitDirectorSubsystem::Get(this))

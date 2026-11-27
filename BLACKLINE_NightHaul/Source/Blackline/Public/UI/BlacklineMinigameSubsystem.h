@@ -8,7 +8,7 @@
 #include "BlacklineMinigameSubsystem.generated.h"
 
 UENUM(BlueprintType)
-enum class EMinigameMode : uint8 { Latches, Tune };
+enum class EMinigameMode : uint8 { Latches, Tune, Struggle };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMinigameFinished, bool, bSuccess);
 
@@ -29,6 +29,14 @@ public:
 	void BeginTune();
 
 	/** Mueve el dial segun las teclas (lo llama el widget al pintar, con el reloj real). */
+	/** "Tiron y Contrapeso": contrarresta el tiron con A / D para mantener la barra en la banda; al llenarse el progreso, golpe de remate con ENTER. */
+	UFUNCTION(BlueprintCallable, Category = "Minigame")
+	void BeginStruggle();
+
+	float GetStrainPos01() const { return StrainPos01; }
+	float GetStrainProgress01() const { return StrainProgress01; }
+	bool IsStrikePhase() const { return bStrike; }
+	float GetStrainBandHalf01() const { return 0.2f; }
 	void UpdateInput(const class APlayerController* PC);
 
 	EMinigameMode GetMode() const { return Mode; }
@@ -79,6 +87,12 @@ private:
 	float Dial01 = 0.5f;
 	float Target01 = 0.5f;
 	float TuneTol01 = 0.05f;
+	float StrainPos01 = 0.5f;
+	float StrainProgress01 = 0.f;
+	float StrainPhaseA = 0.f;
+	float StrainPhaseB = 0.f;
+	bool bStrike = false;
+	double StrikeEnd = 0.0;
 	double LastInputTime = 0.0;
 	int32 LatchesOpen = 0;
 	double StartTime = 0.0;

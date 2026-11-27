@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.49 (minijuego Tiron y Contrapeso)
+- **Forcejeo al ser arrestado** (modo `Struggle`): contrarresta el tiron con A / D para mantener la barra en la banda; al llenarse el progreso, golpe de remate con ENTER (ventana de 1,4 s). 6 s, camara lenta 0,3. Exito: te zafas (se corta la persecucion, 10 s sin arresto, Rebeldia +1, Sospecha +1). Fallo: arresto normal. Interruptor `bEnableMinigames`. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.48 (minijuego Sintonia y Corte)
 - **Sintonia y Corte** (modo `Tune` de `UBlacklineMinigameSubsystem`): dial (A / D, flechas o cruceta) contra una emisora escondida; cortar con ENTER / Espacio / A antes de que la interferencia llegue al maximo (6 s, camara lenta 0,3; fallo = -1 s). Se juega en el punto de ayuda del informante: exito = Rebeldia +1, Sospecha -1; fallo = Sospecha +2 (el informante ayuda igual). Interruptor `bEnableMinigames`. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.47 (minijuego Tres Pestillos al Limite)

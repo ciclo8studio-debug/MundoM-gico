@@ -149,6 +149,34 @@ int32 UBlacklineMinimapWidget::NativePaint(const FPaintArgs& Args, const FGeomet
 					FString(TEXT("A / D o flechas: mover el dial      ENTER / Espacio / A: cortar")), FCoreStyle::GetDefaultFontStyle("Regular", 14), ESlateDrawEffect::None, FLinearColor(0.8f, 0.8f, 0.85f, 0.9f));
 				++Layer;
 			}
+			else if (MG->IsActive() && MG->GetMode() == EMinigameMode::Struggle)
+			{
+				const FVector2f Screen = AllottedGeometry.GetLocalSize();
+				const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+				const float BarW = FMath::Min(720.f, Screen.X * 0.7f), BarH = 46.f;
+				const FVector2f P0((Screen.X - BarW) * 0.5f, Screen.Y * 0.62f);
+				auto R2 = [&](const FVector2f& Pos, const FVector2f& Size, const FLinearColor& C)
+				{
+					FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), WhiteB, ESlateDrawEffect::None, C);
+				};
+				R2(P0 - FVector2f(14.f, 70.f), FVector2f(BarW + 28.f, BarH + 130.f), FLinearColor(0.f, 0.f, 0.f, 0.6f));
+				++Layer;
+				R2(P0, FVector2f(BarW, BarH), FLinearColor(0.15f, 0.12f, 0.12f, 1.f));
+				++Layer;
+				const float BandW = BarW * MG->GetStrainBandHalf01() * 2.f;
+				R2(P0 + FVector2f((BarW - BandW) * 0.5f, 0.f), FVector2f(BandW, BarH), MG->IsStrikePhase() ? FLinearColor(1.f, 0.85f, 0.2f, 0.9f) : FLinearColor(0.2f, 0.85f, 0.35f, 0.5f));
+				++Layer;
+				R2(P0 + FVector2f(BarW * MG->GetStrainPos01() - 5.f, -8.f), FVector2f(10.f, BarH + 16.f), MG->WasLastMiss() ? FLinearColor(1.f, 0.2f, 0.2f, 1.f) : FLinearColor(1.f, 0.95f, 0.85f, 1.f));
+				++Layer;
+				R2(P0 + FVector2f(0.f, BarH + 12.f), FVector2f(BarW * MG->GetStrainProgress01(), 10.f), FLinearColor(0.95f, 0.7f, 0.15f, 1.f));
+				++Layer;
+				const FString Head = MG->IsStrikePhase() ? FString::Printf(TEXT("GOLPE DE REMATE: ENTER!        %.1f s"), MG->GetSecondsLeft()) : FString::Printf(TEXT("TIRON Y CONTRAPESO        %.1f s"), MG->GetSecondsLeft());
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(BarW, 30.f), FSlateLayoutTransform(P0 - FVector2f(0.f, 56.f))),
+					Head, FCoreStyle::GetDefaultFontStyle("Bold", 22), ESlateDrawEffect::None, MG->IsStrikePhase() ? FLinearColor(1.f, 0.85f, 0.2f, 1.f) : FLinearColor(1.f, 0.93f, 0.7f, 1.f));
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(BarW, 24.f), FSlateLayoutTransform(P0 + FVector2f(0.f, BarH + 32.f))),
+					FString(TEXT("A / D o flechas: contrarrestar      ENTER / Espacio / A: remate")), FCoreStyle::GetDefaultFontStyle("Regular", 14), ESlateDrawEffect::None, FLinearColor(0.8f, 0.8f, 0.85f, 0.9f));
+				++Layer;
+			}
 			else if (MG->IsActive())
 			{
 				const FVector2f Screen = AllottedGeometry.GetLocalSize();

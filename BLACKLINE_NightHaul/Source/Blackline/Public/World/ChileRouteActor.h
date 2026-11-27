@@ -373,6 +373,10 @@ private:
 	TObjectPtr<class ABlacklineGuardPost> GuardPost;
 	bool bCampaignMode = true; // false si se forzo -zone o -contract (pruebas)
 	void HandleArrest();
+	UFUNCTION()
+	void HandleStruggleResult(bool bSuccess);
+	bool bSkipStruggle = false;
+	double ArrestGraceUntil = 0.0;
 
 	FTimerHandle ArrestTimer;
 	float ArrestSeconds = 0.f;
