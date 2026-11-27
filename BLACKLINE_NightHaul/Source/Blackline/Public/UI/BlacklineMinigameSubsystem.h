@@ -39,6 +39,9 @@ public:
 	float GetStrainBandHalf01() const { return 0.2f; }
 	void UpdateInput(const class APlayerController* PC);
 
+	/** Solo para pruebas automaticas (-minigametest): deja el minijuego a punto de ganarse. */
+	void DebugAimForSuccess() { if (Mode == EMinigameMode::Tune) { Dial01 = Target01; } else if (Mode == EMinigameMode::Struggle) { bStrike = true; StrikeEnd = FPlatformTime::Seconds() + 5.0; } }
+
 	EMinigameMode GetMode() const { return Mode; }
 	float GetDial01() const { return Dial01; }
 	float GetTarget01() const { return Target01; }

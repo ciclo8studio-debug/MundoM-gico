@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.56 (prueba automatica de Sintonia y Corte y Tiron y Contrapeso)
+- **`-minigametest`**: un bot interactua con los puntos de ayuda (el del informante abre Sintonia y Corte) y provoca un arresto (abre Tiron y Contrapeso), y gana ambos. Verificado en la build v0.1.56 (sin pantalla): `Minijuego sintonia: exito` + `AYUDA_INFORMANTE` + `SABOTEAR_RADIO_OK`; `Minijuego forcejeo: exito` + `FORCEJEO_OK`; arrestos=0 (te zafas); dilacion de tiempo vuelta a 1,00. Prueba el cableado y las decisiones, no el dibujo ni el manejo con teclado.
 ### 2026-11-27 — v0.1.53 a v0.1.55 (mapa real de la Ruta 5 en la zona 6)
 - **Zona 6 con waypoints OSM:** `DT_ChileWaypoints_OSM` (354 filas, importada por linea de comandos con `Content/Python/blackline_import_osm.py`). Se activa con `bUseOsmWaypoints` (actor de ruta) o `-osm`; apagado por defecto: la zona 6 sigue con las ciudades. Verificado en la build: `zona 6 (354 waypoints, 1:1000): 3.1 km de ruta` (~2.991 km reales).
 - **Bug del orden de filas:** nombres como `Z1_100` el motor los toma como `Z1` + numero y los ordena antes de `Z1_001`, lo que inflaba la ruta a 8,5 km. Los nombres ahora llevan 4 digitos (`Z1_0001`). `osm_ruta.py` ademas reparte los waypoints a distancia pareja (`--spacing 8` km).

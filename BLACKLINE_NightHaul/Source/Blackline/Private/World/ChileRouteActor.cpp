@@ -221,6 +221,41 @@ void AChileRouteActor::BeginPlay()
 						GetWorldTimerManager().SetTimer(AutoPilotTimer, this, &AChileRouteActor::AutoPilotTick, 0.1f, true);
 					}), 8.f, false);
 				}
+				if (FParse::Param(FCommandLine::Get(), TEXT("minigametest")))
+				{
+					// Prueba del cableado de Sintonia y Corte (punto del informante) y Tiron y Contrapeso (arresto), con un bot que gana.
+					GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateLambda([this]()
+					{
+						ABlacklineVanPawn* V = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0));
+						for (ARoadsidePOI* P : POIs)
+						{
+							if (P && P->GetKind() == EPoiKind::Help && V)
+							{
+								P->TryInteract(V); // empieza Sintonia y Corte solo si es el punto del informante
+								if (UBlacklineMinigameSubsystem* MG = GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>())
+								{
+									if (MG->IsActive()) { break; }
+								}
+							}
+						}
+						GetWorldTimerManager().SetTimer(AutoPilotTimer, FTimerDelegate::CreateLambda([this]()
+						{
+							if (UBlacklineMinigameSubsystem* MG = GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>())
+							{
+								if (MG->IsActive()) { MG->DebugAimForSuccess(); MG->Press(); }
+							}
+						}), 0.2f, true);
+					}), 5.f, false);
+					GetWorldTimerManager().SetTimer(TravelTimer, FTimerDelegate::CreateLambda([this]()
+					{
+						HandleArrest(); // empieza Tiron y Contrapeso
+					}), 10.f, false);
+					FTimerHandle Check;
+					GetWorldTimerManager().SetTimer(Check, FTimerDelegate::CreateLambda([this]()
+					{
+						UE_LOG(LogBlackline, Log, TEXT("MINIGAMETEST: dilacion=%.2f arrestos=%d"), UGameplayStatics::GetGlobalTimeDilation(this), ArrestCount);
+					}), 16.f, false);
+				}
 				if (FParse::Param(FCommandLine::Get(), TEXT("finaltest")))
 				{
 					// Prueba del final sin conducir: ayuda a los 4, llega al final, juega los 3 pestillos solo y registra el final elegido.
