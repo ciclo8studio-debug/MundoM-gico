@@ -221,6 +221,20 @@ void AChileRouteActor::BeginPlay()
 						GetWorldTimerManager().SetTimer(AutoPilotTimer, this, &AChileRouteActor::AutoPilotTick, 0.1f, true);
 					}), 8.f, false);
 				}
+				{
+					int32 VigN = -1;
+					if (FParse::Value(FCommandLine::Get(), TEXT("-vignette="), VigN) && VigN >= 0 && VigN <= 3)
+					{
+						// Solo para ver una viñeta de final (0 Ruta Libre, 1 Lobo Solitario, 2 Pacto Amargo, 3 Linea Cortada).
+						GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateLambda([this, VigN]()
+						{
+							if (UBlacklineDecisionSubsystem* Dec = GetGameInstance()->GetSubsystem<UBlacklineDecisionSubsystem>())
+							{
+								Dec->ShowEndingVignette(static_cast<EBlacklineEnding>(VigN));
+							}
+						}), 5.f, false);
+					}
+				}
 				if (FParse::Param(FCommandLine::Get(), TEXT("showmg")))
 				{
 					// Solo para ver los 3 minijuegos en pantalla, sin bot: pestillos a los 5 s, sintonia a los 14 s, forcejeo a los 23 s.

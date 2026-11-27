@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.58 (-vignette=N)
+- **`-vignette=0..3`** muestra la viñeta de un final (0 Ruta Libre, 1 Lobo Solitario, 2 Pacto Amargo, 3 Linea Cortada) a los 5 s, solo para revisarla. Vistas en pantalla real: Ruta Libre y Lobo Solitario (lluvia, el solo junto al furgon, luz roja lejana) se leen bien. Pacto Amargo y Linea Cortada: sin ver todavia.
 ### 2026-11-27 — v0.1.57 (verificacion en pantalla de minijuegos y viñeta)
 - **`-showmg`**: abre los 3 minijuegos seguidos sin bot (pestillos a los 5 s, sintonia a los 14 s, forcejeo a los 23 s) para verlos en ventana. Verificado en pantalla real (iGPU, ~3 FPS, 960x540): Tres Pestillos (barra, zona verde, marcador, tiempo), Sintonia y Corte (dial, emisora, barra de interferencia), Tiron y Contrapeso (banda y marcador) y su fase GOLPE DE REMATE se dibujan bien y son legibles. Tambien la viñeta de Ruta Libre. Pendiente de ver: viñetas de los otros 3 finales y la sensacion de control con teclado.
 ### 2026-11-27 — v0.1.56 (prueba automatica de Sintonia y Corte y Tiron y Contrapeso)
