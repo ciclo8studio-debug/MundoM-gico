@@ -63,6 +63,7 @@ def dp(pts, tol):  # Douglas-Peucker iterativo
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tol", type=float, default=0.4, help="tolerancia de simplificacion (km)")
+    ap.add_argument("--spacing", type=float, default=8.0, help="separacion pareja entre waypoints (km); 0 = solo simplificar. Pareja evita que el spline del motor se infle")
     ap.add_argument("--bin", type=float, default=1.0, help="ancho de franja en latitud (km): fusiona calzadas paralelas")
     a = ap.parse_args()
 
@@ -79,7 +80,15 @@ def main():
     bw = a.bin / 110.57; bins = {}
     for la, lo in pts: bins.setdefault(round(la / bw), []).append((la, lo))
     line = [(sum(p[0] for p in v)/len(v), sum(p[1] for p in v)/len(v)) for _, v in sorted(bins.items(), reverse=True)]
-    simp = dp(line, a.tol)
+    if a.spacing > 0:  # waypoints a distancia pareja a lo largo de la linea densa (fiel a las curvas, sin segmentos muy desiguales)
+        simp = [line[0]]; acc = 0.0
+        for p0, p1 in zip(line, line[1:]):
+            acc += hav(p0, p1)
+            if acc >= a.spacing:
+                simp.append(p1); acc = 0.0
+        if simp[-1] != line[-1]: simp.append(line[-1])
+    else:
+        simp = dp(line, a.tol)
 
     ref = [(float(r["LatDeg"]), float(r["ElevationM"]), r["Biome"], int(r["ZoneId"])) for r in csv.DictReader(open(CSV_IN, encoding="utf-8"))
            if int(r["ZoneId"]) <= 3]
@@ -98,7 +107,7 @@ def main():
     counts = {1: 0, 2: 0, 3: 0}; rows = []
     for la, lo in simp:
         z = zone(la); counts[z] += 1; el, bi = interp(la)
-        rows.append((f"Z{z}_{counts[z]:03d}", f"Ruta5 km{rows and 0 or 0}", z, la, lo, round(el), bi))
+        rows.append((f"Z{z}_{counts[z]:04d}", f"Ruta5 km{rows and 0 or 0}", z, la, lo, round(el), bi))
     with open(CSV_OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["---", "Name", "ZoneId", "LatDeg", "LonDeg", "ElevationM", "Biome"])
         d = 0.0

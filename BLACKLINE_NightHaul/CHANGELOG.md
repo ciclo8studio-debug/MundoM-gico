@@ -1,6 +1,10 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.53 a v0.1.55 (mapa real de la Ruta 5 en la zona 6)
+- **Zona 6 con waypoints OSM:** `DT_ChileWaypoints_OSM` (354 filas, importada por linea de comandos con `Content/Python/blackline_import_osm.py`). Se activa con `bUseOsmWaypoints` (actor de ruta) o `-osm`; apagado por defecto: la zona 6 sigue con las ciudades. Verificado en la build: `zona 6 (354 waypoints, 1:1000): 3.1 km de ruta` (~2.991 km reales).
+- **Bug del orden de filas:** nombres como `Z1_100` el motor los toma como `Z1` + numero y los ordena antes de `Z1_001`, lo que inflaba la ruta a 8,5 km. Los nombres ahora llevan 4 digitos (`Z1_0001`). `osm_ruta.py` ademas reparte los waypoints a distancia pareja (`--spacing 8` km).
+- No se ha mirado en pantalla: falta ver como se siente conducir la zona 6 (curvas y pendientes).
 ### 2026-11-27 — v0.1.52 (prueba automatica del final)
 - **`-finaltest`** (parametro de prueba): a los 5 s aplica las 4 ayudas, salta al final y juega solo los pestillos; el log registra `Decision ...`, `Minijuego ...` y `FINAL: ...`. Verificado en la build Development v0.1.52 (sin pantalla): 4 decisiones aplicadas (Solidaridad 4, 4 aliados), el minijuego corrio y termino, y el evaluador dio RUTA LIBRE. Sigue sin verificarse el dibujo de las viñetas y los minijuegos en pantalla.
 ### 2026-11-27 — v0.1.51 (viñetas de los 4 finales)

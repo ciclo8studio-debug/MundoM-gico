@@ -1479,6 +1479,14 @@ void AChileRouteActor::BuildZone()
 
 	const bool bLoop = bEnableLoopZone && ZoneId == LoopZoneId;
 	UDataTable* Table = WaypointTable.LoadSynchronous();
+	if (ZoneId == FullChileZoneId && (bUseOsmWaypoints || FParse::Param(FCommandLine::Get(), TEXT("osm"))))
+	{
+		if (UDataTable* Osm = OsmWaypointTable.LoadSynchronous())
+		{
+			Table = Osm;
+			UE_LOG(LogBlackline, Log, TEXT("ChileRoute: zona %d con waypoints OSM (%d filas)."), ZoneId, Osm->GetRowMap().Num());
+		}
+	}
 	if (!Table && !bLoop)
 	{
 		UE_LOG(LogBlackline, Warning, TEXT("ChileRoute: no encuentro la tabla de waypoints."));

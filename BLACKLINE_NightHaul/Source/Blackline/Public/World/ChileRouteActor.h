@@ -99,6 +99,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Data")
 	TSoftObjectPtr<UDataTable> WaypointTable;
 
+	/** Tabla de waypoints reales de la Ruta 5 (OSM, ~479 puntos). Solo la usa la zona 6 si bUseOsmWaypoints o con -osm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile")
+	TSoftObjectPtr<UDataTable> OsmWaypointTable = TSoftObjectPtr<UDataTable>(FSoftObjectPath(TEXT("/Game/Data/DT_ChileWaypoints_OSM.DT_ChileWaypoints_OSM")));
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile")
+	bool bUseOsmWaypoints = false;
+
 	/** Zona a generar: 1 Norte, 2 Centro, 3 Sur, 4 Cordillera. La linea de comandos -zone=N la sobreescribe. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Data", meta = (ClampMin = "1"))
 	int32 ZoneId = 2;
