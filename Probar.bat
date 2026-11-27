@@ -19,6 +19,8 @@ if not defined EXE (
   pause & exit /b 1
 )
 
+powershell -NoProfile -ExecutionPolicy Bypass -File "%RAIZ%herramientas\Chequeo_RAM.ps1"
+if errorlevel 1 pause
 :menu
 cls
 echo ==============================================
