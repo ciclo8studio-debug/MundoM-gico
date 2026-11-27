@@ -77,6 +77,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Chile")
 	FText GetZoneName() const;
 
+	/** Ubicacion de la zona de entrega (para la flecha del HUD). False si no existe. */
+	bool GetDeliveryLocation(FVector& OutLocation) const
+	{
+		if (SpawnedDelivery) { OutLocation = SpawnedDelivery->GetActorLocation(); return true; }
+		return false;
+	}
+
 	/** Puntos de la ruta (cada ~32 m) para el minimapa. */
 	const TArray<FVector>& GetMapPoints() const { return MapPoints; }
 	const TArray<TObjectPtr<ARoadsidePOI>>& GetPOIs() const { return POIs; }
@@ -95,6 +102,35 @@ public:
 	/** Zona a generar: 1 Norte, 2 Centro, 3 Sur, 4 Cordillera. La linea de comandos -zone=N la sobreescribe. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Data", meta = (ClampMin = "1"))
 	int32 ZoneId = 2;
+
+	/** Zona 6 = Chile completo de norte a sur (Arica a Puerto Montt, zonas 1 a 3 unidas) a 1:1000. Prueba: -zone=6. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop")
+	bool bEnableFullChileZone = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop", meta = (ClampMin = "1"))
+	int32 FullChileZoneId = 6;
+
+	/** Zona 5 = circuito rectangular cerrado (modalidad Crazy Taxi). Se genera por codigo, sin waypoints. Prueba: -zone=5 -vehicle=buggy. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop")
+	bool bEnableLoopZone = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop", meta = (ClampMin = "1"))
+	int32 LoopZoneId = 5;
+
+	/** Largo (eje X) y ancho (eje Y) del rectangulo, en metros reales del juego. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop", meta = (ClampMin = "400", Units = "m"))
+	float LoopLengthM = 2500.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop", meta = (ClampMin = "300", Units = "m"))
+	float LoopWidthM = 1200.f;
+
+	/** Radio de las esquinas (debe caber en el rectangulo). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop", meta = (ClampMin = "30", Units = "m"))
+	float LoopCornerRadiusM = 150.f;
+
+	/** Donde queda el circulo de entrega a lo largo del circuito [0,1] (el inicio es 0). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Loop", meta = (ClampMin = "0.05", ClampMax = "0.95"))
+	float LoopDeliveryAt01 = 0.5f;
 
 	/** Compresion por zona (100 = 1:100). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Data")
@@ -129,6 +165,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Extras", meta = (ClampMin = "0", ClampMax = "1"))
 	float RestaurantAt01 = 0.65f;
+
+	/** Puntos de ayuda en la ruta (distancia 0-1), en orden: mecanico, vendedora, camionero, informante. Requiere bEnableDecisions. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Decisions")
+	TArray<float> HelpPointsAt01 = {0.18f, 0.42f, 0.55f, 0.80f};
 
 	/** Autos que vienen en sentido contrario. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Chile|Extras")
@@ -292,11 +332,19 @@ private:
 	FTimerHandle FallTimer;
 	float TrafficHitCooldown = 0.f;
 	FTimerHandle TestTimer;
+	/** Piloto automatico de prueba (-autotest): conduce por la ruta a ~50 km/h y deja pistas en el log. */
+	FTimerHandle AutoPilotTimer;
+	int32 AutoPilotCount = 0;
+	void AutoPilotTick();
 	/** Mueve el furgon (cuerpo fisico incluido) y lo deja quieto. */
 	void TeleportVan(class ABlacklineVanPawn* Van, const FVector& Pos, const FRotator& Rot);
 	/** Si el furgon cae bajo el mundo (atraviesa el terreno), lo devuelve a la carretera. */
 	void CheckFellOutOfWorld();
 	void ToggleHelp();
+	void CycleRadioStation();
+	void SpawnCinematicLook();
+	void MenuUp();
+	void MenuDown();
 	void ScheduleNewRun();
 	void RestartCampaign();
 	/** ENTER tras un final: nueva partida sin esperar. */

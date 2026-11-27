@@ -1,6 +1,9 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.46 (puntos de ayuda en la ruta)
+- **4 puntos de ayuda** (`EPoiKind::Help`): mecanico, vendedora, camionero e informante, a 18 %, 42 %, 55 % y 80 % de la ruta (`HelpPointsAt01`). Auto varado, letrero y balizas; punto celeste en el minimapa. Te detienes y presionas E (Circulo): aplica la decision (`AYUDA_*`), resta segundos al plazo y suma Solidaridad y el aliado. Una vez por partida. Interruptor `bEnableDecisions`. Sin Tick nuevo.
+- Compila (Development); sin probar en juego. Falta: minijuego UMG y viñetas de los finales.
 ### 2026-11-27 — v0.1.45 (decisiones y 4 finales, mapa OSM)
 - **Sistema de decisiones** (`UBlacklineDecisionSubsystem`): `SolidaridadRuta`, `RebeldiaCofradia`, `SospechaCofradia` y aliados (Mecanico, Vendedora, Camionero, Informante), guardados en el slot `BlacklineDecisions`. `ApplyChoice("AYUDA_MECANICO")` etc. (una vez por partida; ayudar resta segundos al plazo). Interruptor `bEnableDecisions`.
 - **4 finales** (`EvaluateEnding`): Ruta Libre, Lobo Solitario, Pacto Amargo y Linea Cortada. Hoy reemplazan el final de entregar la carga; el de la policia sigue igual. Falta poner en la ruta los puntos donde el jugador decide (siguiente paso) y las viñetas.

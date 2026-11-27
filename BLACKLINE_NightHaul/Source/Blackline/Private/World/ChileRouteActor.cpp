@@ -417,6 +417,25 @@ void AChileRouteActor::SpawnRoadsidePlaces()
 			POIs.Add(POI);
 		}
 	}
+	// Puntos de ayuda (decisiones morales): auto varado al borde, a la izquierda del eje para no tapar bencinera ni restaurante.
+	if (GetDefault<UBlacklineContractSettings>()->bEnableDecisions)
+	{
+		static const TCHAR* Ids[] = {TEXT("AYUDA_MECANICO"), TEXT("AYUDA_VENDEDORA"), TEXT("AYUDA_CAMIONERO"), TEXT("AYUDA_INFORMANTE")};
+		static const TCHAR* Labels[] = {TEXT("Mecanico varado"), TEXT("Vendedora sin transporte"), TEXT("Camionero con la carga suelta"), TEXT("Hombre pide ayuda")};
+		for (int32 i = 0; i < HelpPointsAt01.Num() && i < 4; ++i)
+		{
+			FVector Pos;
+			FRotator Rot;
+			GetPointAtDistance(RouteLengthCm * HelpPointsAt01[i], Lateral, Pos, Rot);
+			FActorSpawnParameters Params;
+			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			if (ARoadsidePOI* Help = World->SpawnActor<ARoadsidePOI>(ARoadsidePOI::StaticClass(), Pos - FVector(0, 0, RoadBedDropCm), FRotator(0.f, Rot.Yaw, 0.f), Params))
+			{
+				Help->BuildHelp(FName(Ids[i]), Labels[i]);
+				POIs.Add(Help);
+			}
+		}
+	}
 	UE_LOG(LogBlackline, Log, TEXT("ChileRoute: %d lugares junto a la ruta."), POIs.Num());
 }
 

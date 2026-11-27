@@ -16,7 +16,8 @@ UENUM(BlueprintType)
 enum class EPoiKind : uint8
 {
 	GasStation,
-	Restaurant
+	Restaurant,
+	Help // alguien varado: decision moral (ver UBlacklineDecisionSubsystem)
 };
 
 UCLASS()
@@ -32,6 +33,10 @@ public:
 	void BuildFor(EPoiKind InKind);
 
 	/** Interaccion (la llama el furgon con E / Circulo). Exige ir casi detenido. */
+	/** Punto de ayuda: un auto varado y un letrero. DecisionId es una decision de fabrica (AYUDA_MECANICO...). */
+	UFUNCTION(BlueprintCallable, Category = "POI")
+	void BuildHelp(FName InDecisionId, const FString& InLabel);
+
 	UFUNCTION(BlueprintCallable, Category = "POI")
 	void TryInteract(ABlacklineVanPawn* Van);
 
@@ -80,6 +85,8 @@ private:
 	TWeakObjectPtr<ABlacklineVanPawn> TrackedVan;
 
 	EPoiKind Kind = EPoiKind::GasStation;
+	FName DecisionId;
+	FString HelpLabel;
 	FTimerHandle PollTimer;
 	double LastInteractTime = -100.0;
 	bool bVanInside = false;

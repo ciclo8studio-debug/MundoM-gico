@@ -7,6 +7,8 @@
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
+#include "Contracts/BlacklineDecisionSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
@@ -66,6 +68,10 @@ void ARoadsidePOI::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 FLinearColor ARoadsidePOI::GetMapColor() const
 {
+	if (Kind == EPoiKind::Help)
+	{
+		return FLinearColor(0.2f, 0.9f, 1.f, 1.f);
+	}
 	return Kind == EPoiKind::GasStation ? FLinearColor(1.f, 0.85f, 0.1f, 1.f) : FLinearColor(1.f, 0.45f, 0.1f, 1.f);
 }
 
@@ -88,7 +94,9 @@ void ARoadsidePOI::Poll()
 	{
 		TrackedVan = Van;
 		Van->SetActiveInteractable(this);
-		Van->ShowHudMessage(Kind == EPoiKind::GasStation
+		Van->ShowHudMessage(Kind == EPoiKind::Help
+			? FText::Format(LOCTEXT("PromptHelp", "{0} - detente y presiona E (Circulo) para ayudar. Cuesta segundos del plazo."), FText::FromString(HelpLabel))
+			: Kind == EPoiKind::GasStation
 			? LOCTEXT("PromptGas", "BENCINERA - detente y presiona E (Circulo) para cargar combustible")
 			: LOCTEXT("PromptFood", "RESTAURANTE - detente y presiona E (Circulo) para descansar"), 5.f);
 	}
@@ -120,7 +128,19 @@ void ARoadsidePOI::TryInteract(ABlacklineVanPawn* Van)
 	}
 	LastInteractTime = World->GetTimeSeconds();
 
-	if (Kind == EPoiKind::GasStation)
+	if (Kind == EPoiKind::Help)
+	{
+		UBlacklineDecisionSubsystem* Dec = GetGameInstance() ? GetGameInstance()->GetSubsystem<UBlacklineDecisionSubsystem>() : nullptr;
+		if (Dec && Dec->ApplyChoice(DecisionId))
+		{
+			Van->ShowHudMessage(FText::Format(LOCTEXT("HelpDone", "Ayudas: {0}. Pierdes tiempo, ganas un aliado en la ruta."), FText::FromString(HelpLabel)), 6.f);
+		}
+		else
+		{
+			Van->ShowHudMessage(LOCTEXT("HelpNone", "Ya no queda nada que hacer aqui."), 3.f);
+		}
+	}
+	else if (Kind == EPoiKind::GasStation)
 	{
 		Van->AddFuel(1.f);
 		Van->RepairDamage(0.15f);
@@ -181,6 +201,13 @@ void ARoadsidePOI::AddSign(const FVector& PosCm, const FString& Text, const FCol
 	T->RegisterComponent();
 }
 
+void ARoadsidePOI::BuildHelp(FName InDecisionId, const FString& InLabel)
+{
+	DecisionId = InDecisionId;
+	HelpLabel = InLabel;
+	BuildFor(EPoiKind::Help);
+}
+
 void ARoadsidePOI::BuildFor(EPoiKind InKind)
 {
 	Kind = InKind;
@@ -193,7 +220,16 @@ void ARoadsidePOI::BuildFor(EPoiKind InKind)
 	// Convencion local: X a lo largo de la ruta, Y hacia afuera (la ruta queda en -Y), Z arriba; el origen es la explanada.
 	AddBox(FVector(0, 0, 5), FVector(2600, 2600, 10), FLinearColor(0.10f, 0.10f, 0.11f), false); // explanada
 
-	if (Kind == EPoiKind::GasStation)
+	if (Kind == EPoiKind::Help)
+	{
+		AddBox(FVector(0, 300, 70), FVector(450, 190, 90), FLinearColor(0.35f, 0.38f, 0.42f), true);        // auto varado
+		AddBox(FVector(-30, 300, 150), FVector(240, 170, 70), FLinearColor(0.25f, 0.28f, 0.32f), true);
+		AddBox(FVector(700, -200, 250), FVector(40, 40, 500), FLinearColor(0.30f, 0.30f, 0.32f), true);    // poste
+		AddBox(FVector(700, -200, 560), FVector(60, 420, 150), FLinearColor(0.05f, 0.45f, 0.55f), true);   // letrero
+		AddSign(FVector(700, -250, 560), HelpLabel.ToUpper(), FColor(220, 250, 255), 38.f);
+		AddLight(FVector(0, 300, 250), FLinearColor(0.3f, 0.85f, 1.f), 9000.f, 2600.f);                    // balizas
+	}
+	else if (Kind == EPoiKind::GasStation)
 	{
 		AddBox(FVector(0, -200, 520), FVector(1700, 1100, 40), FLinearColor(0.55f, 0.08f, 0.06f), true);   // techo del surtidor
 		for (const FVector2D& P : {FVector2D(-700, -650), FVector2D(700, -650), FVector2D(-700, 250), FVector2D(700, 250)})
