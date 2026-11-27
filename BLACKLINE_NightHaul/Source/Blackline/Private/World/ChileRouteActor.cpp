@@ -622,8 +622,13 @@ void AChileRouteActor::HandleContractFinished(FName ContractID)
 	case 3: Proof = NSLOCTEXT("Blackline", "Proof3", "PRUEBA DE VIDA: Pancito duerme sobre una manta. Detras se oye viento de desierto: es una pista."); break;
 	case 4: Proof = NSLOCTEXT("Blackline", "Proof4", "PRUEBA DE VIDA: un aullido lejano y lluvia en un techo. El Capataz: \"Falta poco, Salinas\"."); break;
 	default:
-		BeginFinalDecision(Dog);
-		return;
+		if (Contracts->IsLastCampaignContract())
+		{
+			BeginFinalDecision(Dog);
+			return;
+		}
+		Proof = NSLOCTEXT("Blackline", "Proof5", "PRUEBA DE VIDA: la voz de Pancito, floja, por una radio a pilas. El Comandante: \"Ya casi, Salinas. No te desvies\".");
+		break;
 	}
 	Van->ShowHudMessage(FText::Format(NSLOCTEXT("Blackline", "DeliveredStory", "{0}  (+{1} viaticos, paciencia de La Cofradia {2}%)"),
 		Proof, FText::AsNumber(Earned), FText::AsNumber(FMath::RoundToInt(Dog * 100.f))), 12.f);

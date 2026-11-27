@@ -30,6 +30,12 @@ void UBlacklineContractSubsystem::Initialize(FSubsystemCollectionBase& Collectio
 	Super::Initialize(Collection);
 	CachedTable = ResolveTable();
 	DogWellbeing01 = StartDogWellbeing01;
+	if (CampaignOrder.IsEmpty() && GetDefault<UBlacklineContractSettings>()->bEnableFullCampaign && CachedTable)
+	{
+		TArray<FName> Names = CachedTable->GetRowNames();
+		Names.Sort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+		CampaignOrder = Names;
+	}
 	if (CampaignOrder.IsEmpty())
 	{
 		CampaignOrder = {FName(TEXT("C01")), FName(TEXT("C09")), FName(TEXT("C15")), FName(TEXT("C18")), FName(TEXT("C21"))};

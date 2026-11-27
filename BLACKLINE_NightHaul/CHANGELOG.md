@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.50 (campaña completa de 25 encargos)
+- **`bEnableFullCampaign`** (Project Settings > Blackline Contracts, apagado por defecto): la campaña recorre C01 a C25 en orden. Los encargos del arco 5 que no son el ultimo dan una prueba de vida y siguen; el final (decisiones, minijuego, 4 finales) solo se dispara en el ultimo. Apagado: campaña corta de 5, la de la demo, sin cambios. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.49 (minijuego Tiron y Contrapeso)
 - **Forcejeo al ser arrestado** (modo `Struggle`): contrarresta el tiron con A / D para mantener la barra en la banda; al llenarse el progreso, golpe de remate con ENTER (ventana de 1,4 s). 6 s, camara lenta 0,3. Exito: te zafas (se corta la persecucion, 10 s sin arresto, Rebeldia +1, Sospecha +1). Fallo: arresto normal. Interruptor `bEnableMinigames`. Compila; sin probar en juego.
 ### 2026-11-27 — v0.1.48 (minijuego Sintonia y Corte)

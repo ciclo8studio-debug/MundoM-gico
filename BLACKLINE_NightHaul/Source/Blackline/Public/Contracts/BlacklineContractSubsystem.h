@@ -81,6 +81,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Rules")
 	bool bEnableMinigames = true;
 
+	/** Campaña completa: los 25 encargos en orden (C01..C25). Apagado = campaña corta de 5 (un encargo por arco), la de la demo. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableFullCampaign = false;
+
 	UPROPERTY(Config, EditAnywhere, Category = "Rules")
 	TArray<FString> RadioStations;
 
@@ -141,6 +145,10 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Contracts|Campaign")
 	int32 GetCampaignIndex() const { return CampaignIndex; }
+
+	/** True si el contrato actual es el ultimo de la campaña (ahi va el final). */
+	UFUNCTION(BlueprintPure, Category = "Contracts|Campaign")
+	bool IsLastCampaignContract() const { return CampaignIndex + 1 >= CampaignOrder.Num(); }
 
 	/** Pasa al contrato siguiente. Devuelve false si no queda ninguno. */
 	UFUNCTION(BlueprintCallable, Category = "Contracts|Campaign")
