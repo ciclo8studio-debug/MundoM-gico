@@ -77,6 +77,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Rules")
 	bool bEnableDecisions = true;
 
+	/** Minijuego de los 3 pestillos (jaula de Pancito) antes del final de entregar la carga. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rules")
+	bool bEnableMinigames = true;
+
 	UPROPERTY(Config, EditAnywhere, Category = "Rules")
 	TArray<FString> RadioStations;
 

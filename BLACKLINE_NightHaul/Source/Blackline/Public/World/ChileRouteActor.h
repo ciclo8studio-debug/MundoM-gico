@@ -324,6 +324,8 @@ private:
 	/** Final del arco 5: 15 s para avisar a la policia (P) o entregar a La Cofradia. */
 	void BeginFinalDecision(float Patience01);
 	void ChooseCallPolice();
+	UFUNCTION()
+	void HandleLatchResult(bool bSuccess);
 	void ResolveFinal(bool bCallPolice);
 	void ResolveDeliver() { ResolveFinal(false); }
 	/** Aviso de ficcion y contenido, una vez por sesion (release). */
@@ -360,6 +362,8 @@ private:
 	FTimerHandle TravelTimer;
 	FTimerHandle DecisionTimer;
 	bool bAwaitingDecision = false;
+	bool bLatchGameDone = false;
+	bool bLatchWon = true;
 	float DecisionPatience01 = 0.f;
 
 	/** Humedad de la calzada segun el clima del contrato (oscurece el asfalto). */

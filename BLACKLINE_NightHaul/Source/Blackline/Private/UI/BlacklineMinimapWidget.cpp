@@ -10,6 +10,10 @@
 #include "Contracts/BlacklineContractSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Vehicle/BlacklineVanPawn.h"
+#include "UI/BlacklineIntroSubsystem.h"
+#include "UI/BlacklineMinigameSubsystem.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Data/BlacklineVehicleProfile.h"
 #include "World/ChileRouteActor.h"
 #include "World/RoadsidePOI.h"
 
@@ -23,6 +27,127 @@ int32 UBlacklineMinimapWidget::NativePaint(const FPaintArgs& Args, const FGeomet
 	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
 	int32 Layer = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
+
+	// Apertura en video: pantalla completa, por encima de todo.
+	if (const UGameInstance* IntroGI = GetGameInstance())
+	{
+		if (UBlacklineIntroSubsystem* Intro = IntroGI->GetSubsystem<UBlacklineIntroSubsystem>())
+		{
+			Intro->CheckTimeout();
+			if (Intro->IsPlaying())
+			{
+				const FVector2f Screen = AllottedGeometry.GetLocalSize();
+				const FSlateBrush* Black = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+				FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(Screen, FSlateLayoutTransform(FVector2f::ZeroVector)), Black, ESlateDrawEffect::None, FLinearColor::Black);
+				float W = Screen.X, H = W * 9.f / 16.f;
+				if (H > Screen.Y) { H = Screen.Y; W = H * 16.f / 9.f; }
+				++Layer;
+				FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(W, H), FSlateLayoutTransform(FVector2f((Screen.X - W) * 0.5f, (Screen.Y - H) * 0.5f))),
+					Intro->GetBrush(), ESlateDrawEffect::None, FLinearColor::White);
+				++Layer;
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(300.f, 24.f), FSlateLayoutTransform(FVector2f(Screen.X - 250.f, Screen.Y - 34.f))),
+					FString(TEXT("ENTER: saltar")), FCoreStyle::GetDefaultFontStyle("Bold", 12), ESlateDrawEffect::None, FLinearColor(0.8f, 0.8f, 0.8f, 0.8f));
+				return Layer + 1;
+			}
+			if (Intro->IsMenuOpen())
+			{
+				const FVector2f Screen = AllottedGeometry.GetLocalSize();
+				const FSlateBrush* White = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+				auto Rect = [&](const FVector2f& Pos, const FVector2f& Size, const FSlateBrush* B, const FLinearColor& C)
+				{
+					FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), B, ESlateDrawEffect::None, C);
+				};
+				auto Centered = [&](const FString& Str, float Y, int32 Size, const FLinearColor& C, const TCHAR* Style)
+				{
+					const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(Style, Size);
+					const TSharedRef<FSlateFontMeasure> Meas = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+					const FVector2f TS = FVector2f(Meas->Measure(Str, Font));
+					FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(TS + FVector2f(20.f, 10.f), FSlateLayoutTransform(FVector2f((Screen.X - TS.X) * 0.5f, Y))),
+						Str, Font, ESlateDrawEffect::None, C);
+				};
+
+				Rect(FVector2f::ZeroVector, Screen, White, FLinearColor::Black);
+				if (const FSlateBrush* Back = Intro->GetBackdropBrush())
+				{
+					// Imagen de fondo a pantalla completa (recortada, sin deformar).
+					const FVector2f Img = FVector2f(Back->ImageSize);
+					const float Sc = FMath::Max(Screen.X / Img.X, Screen.Y / Img.Y);
+					const FVector2f Sz = Img * Sc;
+					Rect((Screen - Sz) * 0.5f, Sz, Back, FLinearColor(0.55f, 0.55f, 0.6f, 1.f));
+				}
+				++Layer;
+				Rect(FVector2f::ZeroVector, Screen, White, FLinearColor(0.f, 0.f, 0.f, 0.55f));
+				++Layer;
+
+				Centered(TEXT("BLACKLINE"), Screen.Y * 0.14f, 86, FLinearColor(0.96f, 0.91f, 0.78f, 1.f), TEXT("Bold"));
+				Centered(TEXT("N I G H T   H A U L"), Screen.Y * 0.14f + 100.f, 28, FLinearColor(0.89f, 0.63f, 0.24f, 1.f), TEXT("Bold"));
+
+				if (Intro->IsControlsOpen())
+				{
+					const FLinearColor Dim(0.88f, 0.88f, 0.92f, 0.95f);
+					const float Y0 = Screen.Y * 0.46f;
+					Centered(TEXT("CONTROLES"), Y0 - 44.f, 22, FLinearColor(0.89f, 0.63f, 0.24f, 1.f), TEXT("Bold"));
+					Centered(TEXT("W / S  acelerar y frenar      A / D  girar      Espacio  freno de mano      V  camara"), Y0, 17, Dim, TEXT("Regular"));
+					Centered(TEXT("L  luces      I  motor      J  inhibidor      E  interactuar      R  volver a la carretera"), Y0 + 28.f, 17, Dim, TEXT("Regular"));
+					Centered(TEXT("T  radio      H  ocultar ayuda      P  avisar a la policia      Esc  pausa"), Y0 + 56.f, 17, Dim, TEXT("Regular"));
+					Centered(TEXT("Mando: R2 / L2 acelerar y frenar   stick girar   Cuadrado freno   Triangulo camara"), Y0 + 96.f, 17, Dim, TEXT("Regular"));
+					Centered(TEXT("ENTER o Esc: volver"), Y0 + 150.f, 15, FLinearColor(0.7f, 0.7f, 0.75f, 0.9f), TEXT("Regular"));
+				}
+				else
+				{
+					static const TCHAR* Items[4] = { TEXT("NUEVA PARTIDA"), TEXT("VER APERTURA"), TEXT("CONTROLES"), TEXT("SALIR") };
+					for (int32 i = 0; i < 4; ++i)
+					{
+						const bool bSel = (i == Intro->GetMenuIndex());
+						const FString Label = bSel ? FString::Printf(TEXT(">  %s  <"), Items[i]) : FString(Items[i]);
+						Centered(Label, Screen.Y * 0.50f + i * 52.f, bSel ? 30 : 24,
+							bSel ? FLinearColor(1.f, 0.93f, 0.7f, 1.f) : FLinearColor(0.7f, 0.72f, 0.78f, 0.9f), TEXT("Bold"));
+					}
+					Centered(TEXT("Flechas arriba / abajo: elegir      ENTER: aceptar"), Screen.Y - 70.f, 14, FLinearColor(0.7f, 0.7f, 0.75f, 0.9f), TEXT("Regular"));
+				}
+				FString Ver;
+				GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Ver, GGameIni);
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(300.f, 20.f), FSlateLayoutTransform(FVector2f(14.f, Screen.Y - 28.f))),
+					FString::Printf(TEXT("v%s  -  obra de ficcion"), *Ver), FCoreStyle::GetDefaultFontStyle("Regular", 11), ESlateDrawEffect::None, FLinearColor(0.6f, 0.6f, 0.65f, 0.8f));
+				return Layer + 1;
+			}
+		}
+	}
+
+	// Minijuego de los pestillos: barra centrada sobre el juego.
+	if (const UGameInstance* MGI = GetGameInstance())
+	{
+		if (UBlacklineMinigameSubsystem* MG = MGI->GetSubsystem<UBlacklineMinigameSubsystem>())
+		{
+			MG->CheckTimeout();
+			if (MG->IsActive())
+			{
+				const FVector2f Screen = AllottedGeometry.GetLocalSize();
+				const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+				const float BarW = FMath::Min(720.f, Screen.X * 0.7f), BarH = 46.f;
+				const FVector2f P0((Screen.X - BarW) * 0.5f, Screen.Y * 0.62f);
+				auto R2 = [&](const FVector2f& Pos, const FVector2f& Size, const FLinearColor& C)
+				{
+					FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), WhiteB, ESlateDrawEffect::None, C);
+				};
+				R2(P0 - FVector2f(14.f, 70.f), FVector2f(BarW + 28.f, BarH + 110.f), FLinearColor(0.f, 0.f, 0.f, 0.6f));
+				++Layer;
+				R2(P0, FVector2f(BarW, BarH), FLinearColor(0.15f, 0.15f, 0.17f, 1.f));
+				++Layer;
+				const float ZW = BarW * MG->GetZoneHalfWidth01() * 2.f;
+				R2(P0 + FVector2f(BarW * MG->GetZoneCenter01() - ZW * 0.5f, 0.f), FVector2f(ZW, BarH), FLinearColor(0.2f, 0.85f, 0.35f, 1.f));
+				++Layer;
+				R2(P0 + FVector2f(BarW * MG->GetMarker01() - 4.f, -8.f), FVector2f(8.f, BarH + 16.f), MG->WasLastMiss() ? FLinearColor(1.f, 0.2f, 0.2f, 1.f) : FLinearColor(1.f, 0.95f, 0.8f, 1.f));
+				++Layer;
+				const FString Title = FString::Printf(TEXT("PESTILLO %d / 3        %.1f s"), MG->GetLatchesOpen() + 1, MG->GetSecondsLeft());
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(BarW, 30.f), FSlateLayoutTransform(P0 - FVector2f(0.f, 56.f))),
+					Title, FCoreStyle::GetDefaultFontStyle("Bold", 22), ESlateDrawEffect::None, FLinearColor(1.f, 0.93f, 0.7f, 1.f));
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(FVector2f(BarW, 24.f), FSlateLayoutTransform(P0 + FVector2f(0.f, BarH + 14.f))),
+					FString(TEXT("ENTER / Espacio / A: detener")), FCoreStyle::GetDefaultFontStyle("Regular", 14), ESlateDrawEffect::None, FLinearColor(0.8f, 0.8f, 0.85f, 0.9f));
+				++Layer;
+			}
+		}
+	}
 
 	const ABlacklineVanPawn* Van = Cast<ABlacklineVanPawn>(GetOwningPlayerPawn());
 	const AChileRouteActor* R = Route.Get();
@@ -131,6 +256,15 @@ int32 UBlacklineMinimapWidget::NativePaint(const FPaintArgs& Args, const FGeomet
 	Box(FVector2f(MapPos.X, BelowY + 36.f), FVector2f(MapSizePx * Fuel, 10.f), FuelColor);
 	Text(TEXT("COMBUSTIBLE"), FVector2f(MapPos.X, BelowY + 48.f), 12, FLinearColor(0.85f, 0.85f, 0.85f, 1.f));
 	Text(FString::Printf(TEXT("%s  %.0f%%"), *R->GetZoneName().ToString(), R->GetProgress01(VanPos) * 100.f), FVector2f(MapPos.X, BelowY + 66.f), 12, FLinearColor(0.7f, 0.85f, 1.f, 1.f));
+	if (const UGameInstance* RGI = GetGameInstance())
+	{
+		if (const UBlacklineContractSubsystem* RC = RGI->GetSubsystem<UBlacklineContractSubsystem>())
+		{
+			const FString Station = RC->GetStationLabel();
+			Text(Station.IsEmpty() ? TEXT("RADIO apagada  [T]") : FString::Printf(TEXT("RADIO  %s  [T]"), *Station),
+				FVector2f(MapPos.X, BelowY + 84.f), 12, FLinearColor(0.95f, 0.8f, 0.45f, 1.f));
+		}
+	}
 	++Layer;
 
 	// --- Encargo de La Cofradia y Pancito (arriba a la izquierda)
@@ -167,7 +301,7 @@ int32 UBlacklineMinimapWidget::NativePaint(const FPaintArgs& Args, const FGeomet
 			// Estado del furgon (daño de los choques) y paciencia de La Cofradia (lo que esta en juego).
 			const float Body = 1.f - Van->GetDamage01();
 			const FLinearColor BodyColor = Body < 0.3f ? FLinearColor(1.f, 0.25f, 0.2f, 1.f) : (Body < 0.6f ? FLinearColor(1.f, 0.7f, 0.2f, 1.f) : FLinearColor(0.6f, 0.85f, 1.f, 1.f));
-			Text(FString::Printf(TEXT("FURGON  %.0f%%"), Body * 100.f), P + FVector2f(0.f, 62.f), 13, BodyColor);
+			Text(FString::Printf(TEXT("%s  %.0f%%"), (Van->Profile ? *Van->Profile->DisplayName.ToString().ToUpper() : TEXT("FURGON")), Body * 100.f), P + FVector2f(0.f, 62.f), 13, BodyColor);
 			Box(P + FVector2f(0.f, 82.f), FVector2f(360.f, 8.f), FLinearColor(0.f, 0.f, 0.f, 0.6f));
 			Box(P + FVector2f(0.f, 82.f), FVector2f(360.f * Body, 8.f), BodyColor);
 
@@ -198,13 +332,59 @@ int32 UBlacklineMinimapWidget::NativePaint(const FPaintArgs& Args, const FGeomet
 	}
 	++Layer;
 
+	// --- Flecha hacia la entrega, aviso de giro en U y subtitulo de radio (arriba al centro)
+	if (const UGameInstance* DirGI = GetGameInstance())
+	{
+		if (UBlacklineContractSubsystem* Dir = DirGI->GetSubsystem<UBlacklineContractSubsystem>())
+		{
+			const UBlacklineContractSettings* Settings = GetDefault<UBlacklineContractSettings>();
+			FVector Target;
+			if (Settings->bEnableDirectionArrow && Dir->HasActiveContract() && R->GetDeliveryLocation(Target))
+			{
+				const FVector2D Rel(Target.X - VanPos.X, Target.Y - VanPos.Y);
+				const float DistM = static_cast<float>(Rel.Size()) * 0.01f;
+				// Angulo del destino respecto al frente del furgon: 0 = adelante, +90 = derecha, 180 = atras.
+				const float AngleRad = FMath::Atan2(static_cast<float>(FVector2D::DotProduct(Rel, Rgt)), static_cast<float>(FVector2D::DotProduct(Rel, Fwd)));
+				const float AngleDeg = FMath::RadiansToDegrees(AngleRad);
+				const bool bUTurn = FMath::Abs(AngleDeg) > 120.f && DistM > 60.f;
+
+				const FVector2f ArrowC(ScreenSize.X * 0.5f, MarginPx + 44.f);
+				const float Sa = FMath::Sin(AngleRad), Ca = FMath::Cos(AngleRad);
+				auto Rot = [&](float X, float Y) { return ArrowC + FVector2f(X * Ca - Y * Sa, X * Sa + Y * Ca); };
+				const TArray<FVector2f> Head = { Rot(0.f, -26.f), Rot(16.f, 14.f), Rot(0.f, 6.f), Rot(-16.f, 14.f), Rot(0.f, -26.f) };
+				FSlateDrawElement::MakeLines(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(), Head, ESlateDrawEffect::None,
+					bUTurn ? FLinearColor(1.f, 0.25f, 0.2f, 1.f) : FLinearColor(0.35f, 1.f, 0.5f, 1.f), true, 4.f);
+				Text(DistM >= 1000.f ? FString::Printf(TEXT("%.1f km"), DistM / 1000.f) : FString::Printf(TEXT("%.0f m"), DistM),
+					ArrowC + FVector2f(26.f, -8.f), 14, FLinearColor::White);
+				if (bUTurn)
+				{
+					Text(TEXT("GIRO EN U"), ArrowC + FVector2f(-52.f, 22.f), 20, FLinearColor(1.f, 0.35f, 0.25f, 1.f));
+					Dir->SayRadio(EBlacklineRadioEvent::UTurn);
+				}
+			}
+			const FText Radio = Dir->GetRadioSubtitle();
+			if (!Radio.IsEmpty())
+			{
+				const FSlateFontInfo RFont = FCoreStyle::GetDefaultFontStyle("Italic", 15);
+				const TSharedRef<FSlateFontMeasure> RMeasure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+				const FVector2f RSize = FVector2f(RMeasure->Measure(Radio.ToString(), RFont));
+				const FVector2f RPos((ScreenSize.X - RSize.X) * 0.5f, MarginPx + 90.f);
+				Box(RPos - FVector2f(10.f, 4.f), RSize + FVector2f(20.f, 8.f), FLinearColor(0.f, 0.f, 0.f, 0.6f));
+				++Layer;
+				FSlateDrawElement::MakeText(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(RSize + FVector2f(20.f, 10.f), FSlateLayoutTransform(RPos)),
+					Radio.ToString(), RFont, ESlateDrawEffect::None, FLinearColor(0.9f, 0.85f, 0.6f, 1.f));
+			}
+		}
+	}
+	++Layer;
+
 	// --- Controles (abajo a la izquierda); H los oculta
 	if (bShowHelp)
 	{
 		const FLinearColor Dim(0.85f, 0.85f, 0.9f, 0.85f);
 		const float Y0 = ScreenSize.Y - 96.f;
 		Text(TEXT("W/S acelerar-frenar   A/D girar   Espacio freno   V camara   F 4x4"), FVector2f(MarginPx, Y0), 11, Dim);
-		Text(TEXT("L luces   I motor   J inhibidor   E interactuar   R volver a la carretera   F5/F6 contrato anterior/siguiente   H ocultar ayuda   Esc pausa"), FVector2f(MarginPx, Y0 + 16.f), 11, Dim);
+		Text(TEXT("T radio   L luces   I motor   J inhibidor   E interactuar   R volver a la carretera   F5/F6 contrato anterior/siguiente   H ocultar ayuda   Esc pausa"), FVector2f(MarginPx, Y0 + 16.f), 11, Dim);
 		Text(TEXT("Mando: R2/L2 acelerar-frenar  stick girar  Cuadrado freno  Triangulo camara  L1 4x4  Cruceta: luces/motor/inhibidor"), FVector2f(MarginPx, Y0 + 32.f), 11, Dim);
 	}
 	++Layer;

@@ -1,6 +1,9 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.47 (minijuego Tres Pestillos al Limite)
+- **Minijuego de la jaula de Pancito** (`UBlacklineMinigameSubsystem`): antes del final de entregar la carga, un marcador que va y viene; detenerlo en la zona verde con ENTER / Espacio / A. 3 pestillos en 6 s (zona mas chica y marcador mas rapido en cada uno; cada fallo resta 1 s). Camara lenta con Time Dilation 0,3 mientras dura (se restaura siempre). Si fallas, Pancito pierde 0,25 de bienestar al evaluar el final. Se dibuja en `BlacklineMinimapWidget`, sin Tick ni assets. Interruptor `bEnableMinigames`.
+- Compila (Development); sin probar en juego. Pendiente: Sintonia y Corte, Tiron y Contrapeso.
 ### 2026-11-27 — v0.1.46 (puntos de ayuda en la ruta)
 - **4 puntos de ayuda** (`EPoiKind::Help`): mecanico, vendedora, camionero e informante, a 18 %, 42 %, 55 % y 80 % de la ruta (`HelpPointsAt01`). Auto varado, letrero y balizas; punto celeste en el minimapa. Te detienes y presionas E (Circulo): aplica la decision (`AYUDA_*`), resta segundos al plazo y suma Solidaridad y el aliado. Una vez por partida. Interruptor `bEnableDecisions`. Sin Tick nuevo.
 - Compila (Development); sin probar en juego. Falta: minijuego UMG y viñetas de los finales.

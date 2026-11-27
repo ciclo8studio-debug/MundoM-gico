@@ -37,6 +37,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Misc/CommandLine.h"
 #include "UI/BlacklineIntroSubsystem.h"
+#include "UI/BlacklineMinigameSubsystem.h"
 #include "Misc/Parse.h"
 #include "ProceduralMeshComponent.h"
 #include "TimerManager.h"
@@ -942,14 +943,29 @@ void AChileRouteActor::BeginFinalDecision(float Patience01)
 		return;
 	}
 	bAwaitingDecision = true;
+	bLatchGameDone = false;
+	bLatchWon = true;
 	DecisionPatience01 = Patience01;
 	Van->ShowHudMessage(NSLOCTEXT("Blackline", "FinalDecision",
 		"LLEGASTE. El Arriero espera con Pancito. DECIDE (15 s):  [P / Circulo] avisar a la policia   |   no hagas nada: entregar la carga a La Cofradia."), 15.f);
 	GetWorldTimerManager().SetTimer(DecisionTimer, this, &AChileRouteActor::ResolveDeliver, 15.f, false);
 }
 
+void AChileRouteActor::HandleLatchResult(bool bSuccess)
+{
+	bLatchWon = bSuccess;
+	ResolveFinal(false);
+}
+
 void AChileRouteActor::ChooseCallPolice()
 {
+	if (const UGameInstance* GI = GetGameInstance())
+	{
+		if (const UBlacklineMinigameSubsystem* MG = GI->GetSubsystem<UBlacklineMinigameSubsystem>())
+		{
+			if (MG->IsActive()) { return; }
+		}
+	}
 	if (bAwaitingDecision)
 	{
 		ResolveFinal(true);
@@ -961,6 +977,23 @@ void AChileRouteActor::ResolveFinal(bool bCallPolice)
 	if (!bAwaitingDecision)
 	{
 		return;
+	}
+	if (!bCallPolice && !bLatchGameDone && GetDefault<UBlacklineContractSettings>()->bEnableMinigames && GetGameInstance())
+	{
+		if (UBlacklineMinigameSubsystem* MG = GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>())
+		{
+			// Antes del final: abrir la jaula de Pancito (3 pestillos, camara lenta).
+			bLatchGameDone = true;
+			GetWorldTimerManager().ClearTimer(DecisionTimer);
+			MG->OnFinished.RemoveDynamic(this, &AChileRouteActor::HandleLatchResult);
+			MG->OnFinished.AddDynamic(this, &AChileRouteActor::HandleLatchResult);
+			if (ABlacklineVanPawn* V = Cast<ABlacklineVanPawn>(UGameplayStatics::GetPlayerPawn(this, 0)))
+			{
+				V->ShowHudMessage(NSLOCTEXT("Blackline", "LatchHint", "LA JAULA DE PANCITO: detén el marcador en la zona verde (ENTER / Espacio / A). 3 pestillos, 6 segundos."), 6.f);
+			}
+			MG->Begin();
+			return;
+		}
 	}
 	bAwaitingDecision = false;
 	bEndingShown = true;
@@ -984,7 +1017,8 @@ void AChileRouteActor::ResolveFinal(bool bCallPolice)
 		UGameInstance* GI = GetGameInstance();
 		UBlacklineContractSubsystem* C = GI->GetSubsystem<UBlacklineContractSubsystem>();
 		const float Dog = C ? FMath::Min(C->GetDogWellbeing01(), DecisionPatience01 >= 0.5f ? 1.f : 0.45f) : DecisionPatience01;
-		Message = UBlacklineDecisionSubsystem::EndingText(GI->GetSubsystem<UBlacklineDecisionSubsystem>()->EvaluateEnding(Dog, true));
+		const float DogAfter = bLatchWon ? Dog : Dog - 0.25f; // jaula mal abierta: Pancito sufre
+		Message = UBlacklineDecisionSubsystem::EndingText(GI->GetSubsystem<UBlacklineDecisionSubsystem>()->EvaluateEnding(DogAfter, true));
 	}
 	else
 	{
@@ -1161,6 +1195,17 @@ void AChileRouteActor::RestartNow()
 			if (Intro->IsMenuOpen())
 			{
 				Intro->MenuSelect();
+				return;
+			}
+		}
+	}
+	if (UGameInstance* MGI = GetGameInstance())
+	{
+		if (UBlacklineMinigameSubsystem* MG = MGI->GetSubsystem<UBlacklineMinigameSubsystem>())
+		{
+			if (MG->IsActive())
+			{
+				MG->Press();
 				return;
 			}
 		}
