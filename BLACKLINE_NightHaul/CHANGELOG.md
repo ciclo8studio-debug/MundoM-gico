@@ -1,6 +1,8 @@
 # Changelog — BLACKLINE: NIGHT HAUL
 
 ## 0.1.0-dev (en curso)
+### 2026-11-27 — v0.1.57 (verificacion en pantalla de minijuegos y viñeta)
+- **`-showmg`**: abre los 3 minijuegos seguidos sin bot (pestillos a los 5 s, sintonia a los 14 s, forcejeo a los 23 s) para verlos en ventana. Verificado en pantalla real (iGPU, ~3 FPS, 960x540): Tres Pestillos (barra, zona verde, marcador, tiempo), Sintonia y Corte (dial, emisora, barra de interferencia), Tiron y Contrapeso (banda y marcador) y su fase GOLPE DE REMATE se dibujan bien y son legibles. Tambien la viñeta de Ruta Libre. Pendiente de ver: viñetas de los otros 3 finales y la sensacion de control con teclado.
 ### 2026-11-27 — v0.1.56 (prueba automatica de Sintonia y Corte y Tiron y Contrapeso)
 - **`-minigametest`**: un bot interactua con los puntos de ayuda (el del informante abre Sintonia y Corte) y provoca un arresto (abre Tiron y Contrapeso), y gana ambos. Verificado en la build v0.1.56 (sin pantalla): `Minijuego sintonia: exito` + `AYUDA_INFORMANTE` + `SABOTEAR_RADIO_OK`; `Minijuego forcejeo: exito` + `FORCEJEO_OK`; arrestos=0 (te zafas); dilacion de tiempo vuelta a 1,00. Prueba el cableado y las decisiones, no el dibujo ni el manejo con teclado.
 ### 2026-11-27 — v0.1.53 a v0.1.55 (mapa real de la Ruta 5 en la zona 6)

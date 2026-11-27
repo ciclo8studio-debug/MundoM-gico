@@ -221,6 +221,22 @@ void AChileRouteActor::BeginPlay()
 						GetWorldTimerManager().SetTimer(AutoPilotTimer, this, &AChileRouteActor::AutoPilotTick, 0.1f, true);
 					}), 8.f, false);
 				}
+				if (FParse::Param(FCommandLine::Get(), TEXT("showmg")))
+				{
+					// Solo para ver los 3 minijuegos en pantalla, sin bot: pestillos a los 5 s, sintonia a los 14 s, forcejeo a los 23 s.
+					GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateLambda([this]()
+					{
+						if (UBlacklineMinigameSubsystem* MG = GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>()) { MG->Begin(); }
+					}), 5.f, false);
+					GetWorldTimerManager().SetTimer(TravelTimer, FTimerDelegate::CreateLambda([this]()
+					{
+						if (UBlacklineMinigameSubsystem* MG = GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>()) { MG->BeginTune(); }
+					}), 14.f, false);
+					GetWorldTimerManager().SetTimer(AutoPilotTimer, FTimerDelegate::CreateLambda([this]()
+					{
+						if (UBlacklineMinigameSubsystem* MG = GetGameInstance()->GetSubsystem<UBlacklineMinigameSubsystem>()) { MG->BeginStruggle(); }
+					}), 23.f, false);
+				}
 				if (FParse::Param(FCommandLine::Get(), TEXT("minigametest")))
 				{
 					// Prueba del cableado de Sintonia y Corte (punto del informante) y Tiron y Contrapeso (arresto), con un bot que gana.
