@@ -23,6 +23,9 @@ Reglas:
 - **@ux-toolsmith:** `/team-ui`, `/team-audio`, `/ux-review`, `/localize`
 - **@qa-publisher:** `/playtest-report`, `/bug-report`, `/smoke-check`, `/release-checklist`, `/patch-notes`, `/team-release`
 
+## Estado (30-11)
+Reunión completa el 30-11: puntajes 5,5 / 6,0 / 6,5 / 6,5 / 5,5 y consenso "jugar antes de construir". Acta: `auditoria/reunion_2026-11-30/ACTA.md`. Regla: cada reunión actualiza `CONTEXTO_ESTUDIO.md`, `BOARD.md`, este archivo y `camino_10_10.md`.
+
 ## Estado (18-11, cierre)
 Versión v0.3.75; builds v0.3.73 y v0.3.75 sin probar por el CTO. Cierre del parque resuelto (v0.3.69); FPS en Shipping por medir. Decisión G0 el 20-11 20:00. Detalle: `docs/historico/REUNION_2026-11-18_Cierre.md`.
 

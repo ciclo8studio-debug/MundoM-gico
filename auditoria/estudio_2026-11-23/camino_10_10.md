@@ -96,3 +96,6 @@ El CTO dio B1–B6, portada y viaje al parque por ✅ el 25-11 (sin detalle por 
 | @world-builder | 6,0 | **7,0** | W1, W2 y W5 |
 | @ux-toolsmith | 5,0 | **7,0** | U1, U2 y U5 (N1, N6, H1) |
 | @qa-publisher | 5,0 | **6,0** | Q1 (humo), Q2 (`[LINK]`, `[CLAVE]`, teclas), Q3 con capturas |
+
+## Reevaluación 30-11 (reunión completa)
+tech-lead 5,5 · gameplay 6,0 · world-builder 6,5 · ux-toolsmith 6,5 · qa-publisher 5,5. Nada subió: 8 versiones sin jugar. Detalle y calendario: `auditoria/reunion_2026-11-30/ACTA.md`.
