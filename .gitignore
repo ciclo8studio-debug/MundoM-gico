@@ -23,3 +23,8 @@ Teaser/
 Publicar/
 logs/
 archivo/
+.claude/worktrees/
+node_modules/
+investigation.cany/
+estudio_vivo/estado/
+desktop.ini
