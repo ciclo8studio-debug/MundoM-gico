@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MUNDO MÁGICO — Universo Transmedia de Terror Psicológico</title>
+  <meta name="description" content="Con luz estás a salvo. Sin luz, te cazan. Explora la novela gráfica, el videojuego y el universo cinematográfico de Mundo Mágico.">
+  
+  <!-- Tipografías Cinematográficas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-void: #050506;
+      --bg-surface: #0b0b0e;
+      --bg-elevated: #121217;
+      --crimson: #b8142c;
+      --crimson-glow: rgba(184, 20, 44, 0.35);
+      --crimson-bright: #ff3b56;
+      --amber-light: #e6c88a;
+      --bone: #f2ede4;
+      --text-main: #a8a49c;
+      --text-muted: #66635e;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-crimson: rgba(184, 20, 44, 0.45);
+      --ph: repeating-linear-gradient(135deg, #160608 0 12px, #0a0304 12px 24px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Textura de grano cinematográfico global */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Tipografía */
+    h1, h2, h3, .font-display {
+      font-family: 'Cinzel', serif;
+      color: var(--bone);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .font-mono {
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+
+    a { color: inherit; text-decoration: none; transition: all 0.3s ease; }
+    img { max-width: 100%; display: block; }
+    img.falta { background: var(--ph); color: transparent; font-size: 0; }
+
+    /* Navegación Minimalista Estilo Studio */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.1rem 5%;
+      background: linear-gradient(to bottom, rgba(5, 5, 6, 0.92), rgba(5, 5, 6, 0));
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background 0.4s ease, padding 0.4s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(5, 5, 6, 0.95);
+      padding: 0.85rem 5%;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-brand {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.25em;
+      color: var(--bone);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-brand span.dot {
+      width: 7px;
+      height: 7px;
+      background: var(--crimson);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--crimson-bright);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--crimson-bright);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover { color: var(--bone); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Botones Cinematográficos */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 1rem 2.4rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border: 1px solid var(--crimson);
+      background: var(--crimson);
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn:hover {
+      background: #d41733;
+      box-shadow: 0 0 30px var(--crimson-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(18, 18, 23, 0.6);
+      border: 1px solid rgba(242, 237, 228, 0.25);
+      color: var(--bone);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--bone);
+      background: rgba(242, 237, 228, 0.1);
+      box-shadow: 0 0 25px rgba(242, 237, 228, 0.12);
+    }
+
+    .btn-sm {
+      padding: 0.7rem 1.5rem;
+      font-size: 0.7rem;
+    }
+
+    /* HERO INMERSIVO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 130px 6% 90px;
+      overflow: hidden;
+    }
+
+    /* Imagen de fondo del Hero con viñeta oscura */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.38) contrast(1.15) saturate(0.85);
+      transform: scale(1.03);
+      animation: slowZoom 24s ease-in-out infinite alternate;
+    }
+
+    @keyframes slowZoom {
+      from { transform: scale(1.02); }
+      to { transform: scale(1.1); }
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at var(--x, 50%) var(--y, 45%), rgba(230, 200, 138, 0.08) 0%, rgba(5, 5, 6, 0.78) 45%, var(--bg-void) 92%),
+        linear-gradient(to bottom, rgba(5,5,6,0.6) 0%, transparent 30%, var(--bg-void) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+    }
+
+    .hero-kicker {
+      color: var(--amber-light);
+      margin-bottom: 1.4rem;
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1px solid rgba(230, 200, 138, 0.25);
+      background: rgba(5, 5, 6, 0.65);
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8.5vw, 6.8rem);
+      line-height: 1.02;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+      margin-bottom: 1.5rem;
+    }
+
+    .flicker-light {
+      animation: lightFlicker 7s infinite;
+    }
+
+    @keyframes lightFlicker {
+      0%, 19%, 21%, 63%, 65%, 100% { opacity: 1; text-shadow: 0 0 35px rgba(230, 200, 138, 0.22); }
+      20%, 64% { opacity: 0.45; text-shadow: none; }
+    }
+
+    .hero-tagline {
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: var(--bone);
+      font-weight: 300;
+      max-width: 600px;
+      margin: 0 auto 2.6rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-tagline strong {
+      color: var(--amber-light);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-bottom: 3.5rem;
+    }
+
+    /* Pilares del Universo en el Hero */
+    .universe-pillars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .pillar {
+      background: rgba(11, 11, 14, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 1rem 0.8rem;
+      text-align: center;
+      transition: background 0.3s ease;
+    }
+
+    .pillar:hover { background: rgba(184, 20, 44, 0.14); }
+    .pillar span { display: block; color: var(--crimson-bright); font-size: 0.65rem; margin-bottom: 4px; }
+    .pillar strong { font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--bone); letter-spacing: 0.12em; }
+
+    /* Cinta de advertencia / atmósfera */
+    .ticker {
+      border-top: 1px solid var(--border-crimson);
+      border-bottom: 1px solid var(--border-crimson);
+      background: #090405;
+      padding: 14px 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 5;
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 48px;
+      width: max-content;
+      white-space: nowrap;
+      animation: marquee 32s linear infinite;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--bone);
+    }
+
+    .ticker-track b { color: var(--crimson-bright); }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* Estructura de Secciones */
+    .section {
+      padding: 120px 6%;
+      position: relative;
+    }
+
+    .section-dark { background: var(--bg-surface); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 4.5rem;
+    }
+
+    .section-tag {
+      color: var(--crimson-bright);
+      display: block;
+      margin-bottom: 0.9rem;
+    }
+
+    .section-title {
+      font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+      line-height: 1.15;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    /* SECCIÓN 1: REEL / TRAILER PRINCIPAL (Estilo Inhabitant) */
+    .trailer-frame {
+      position: relative;
+      max-width: 1040px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid var(--border-crimson);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95), 0 0 60px rgba(184, 20, 44, 0.15);
+    }
+
+    .trailer-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* SECCIÓN 2: EL VIDEOJUEGO (Showcase Split) */
+    .game-showcase {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 4rem;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 3.5rem;
+      position: relative;
+    }
+
+    .game-showcase::before {
+      content: 'BUILD // UE5';
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+    }
+
+    .game-visual {
+      position: relative;
+      border: 1px solid var(--border-crimson);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+    }
+
+    .game-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .game-showcase:hover .game-visual img { transform: scale(1.04); }
+
+    .game-specs {
+      list-style: none;
+      margin: 1.8rem 0 2.2rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .game-specs li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+    }
+
+    .game-specs span:first-child {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .game-specs span:last-child { color: var(--bone); font-weight: 500; }
+
+    /* SECCIÓN 3: LA NOVELA GRÁFICA & LORE */
+    .lore-box {
+      background: linear-gradient(180deg, rgba(18,18,23,0.9) 0%, rgba(11,11,14,0.95) 100%);
+      border-left: 2px solid var(--crimson);
+      padding: 2.5rem 3rem;
+      max-width: 880px;
+      margin: 0 auto 4.5rem;
+      font-size: 1.05rem;
+      color: #ccc7be;
+      line-height: 1.85;
+    }
+
+    .lore-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 1.2rem;
+      color: var(--amber-light);
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.5rem;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .book-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 1.8rem;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--crimson);
+    }
+
+    .book-card.featured {
+      border-color: var(--border-crimson);
+      box-shadow: 0 20px 50px rgba(184, 20, 44, 0.12);
+    }
+
+    .book-cover {
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .book-card:hover .book-cover img { transform: scale(1.04); }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--crimson);
+      color: #fff;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+
+    .book-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.08em;
+    }
+
+    .book-card p {
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+
+    /* SECCIÓN 4: EL MUNDO / ARCHIVO DE LOCACIONES */
+    .location-group {
+      margin-bottom: 4rem;
+    }
+
+    .location-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.8rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .location-header h3 {
+      font-size: 1.5rem;
+      color: var(--bone);
+    }
+
+    .location-header span {
+      color: var(--crimson-bright);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .art-card {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      cursor: zoom-in;
+      group: true;
+    }
+
+    .art-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+      filter: brightness(0.88);
+    }
+
+    .art-card:hover { border-color: var(--crimson); }
+    .art-card:hover img { transform: scale(1.06); filter: brightness(1.05); }
+
+    .art-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 2.5rem 1.2rem 1rem;
+      background: linear-gradient(to top, rgba(5, 5, 6, 0.95), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .art-caption span {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--bone);
+    }
+
+    .art-caption small {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--amber-light);
+    }
+
+    /* SECCIÓN 5: PELÍCULA / CORTO ANIMADO */
+    .film-banner {
+      border: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at right center, rgba(184, 20, 44, 0.16), var(--bg-elevated) 65%);
+      padding: 4rem;
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    /* SECCIÓN 6: BITÁCORA / NOVEDADES */
+    .timeline {
+      max-width: 820px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border-crimson);
+      padding-left: 2rem;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 2.5rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.35rem;
+      top: 6px;
+      width: 10px;
+      height: 10px;
+      background: var(--crimson);
+      border: 2px solid var(--bg-void);
+      box-shadow: 0 0 10px var(--crimson-bright);
+    }
+
+    .timeline-date {
+      color: var(--amber-light);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-item h4 {
+      font-family: 'Cinzel', serif;
+      color: var(--bone);
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+
+    /* FOOTER */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 4.5rem 6% 3rem;
+      background: #030304;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: 'Cinzel', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: var(--bone);
+      margin-bottom: 0.8rem;
+    }
+
+    .footer-quote {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--crimson-bright);
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .social-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .social-links a:hover { color: var(--bone); }
+
+    .copyright {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* LIGHTBOX PARA GALERÍA */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(5, 5, 6, 0.96);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .lightbox.active { display: flex; }
+
+    .lightbox img {
+      max-height: 80vh;
+      max-width: 90vw;
+      border: 1px solid var(--border-crimson);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .lightbox-caption {
+      margin-top: 1.2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--bone);
+      text-transform: uppercase;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      background: none;
+      border: 1px solid var(--border-subtle);
+      color: var(--bone);
+      font-family: 'Space Mono', monospace;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+
+    /* Animaciones de aparición */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .universe-pillars { grid-template-columns: repeat(2, 1fr); }
+      .game-showcase { grid-template-columns: 1fr; padding: 2rem; gap: 2rem; }
+      .film-banner { grid-template-columns: 1fr; padding: 2.5rem; text-align: center; }
+      .lore-box { padding: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Textura de película cinematográfica -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Navegación -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="nav-brand">
+      <span class="dot"></span> MUNDO MÁGICO
+    </a>
+    <div class="nav-links">
+      <a href="#reel">Teaser</a>
+      <a href="#juego">Videojuego</a>
+      <a href="#novela">Novela Gráfica</a>
+      <a href="#mundo">El Mundo</a>
+      <a href="#pelicula">Película</a>
+      <a href="#novedades">Bitácora</a>
+    </div>
+  </nav>
+
+  <!-- HERO PRINCIPAL -->
+  <header class="hero" id="hero">
+    <div class="hero-bg">
+      <img src="Assest/portada.png" alt="Parque abandonado Mundo Mágico">
+      <div class="hero-vignette" id="spotlight"></div>
+    </div>
+
+    <div class="hero-content">
+      <span class="font-mono hero-kicker">Santiago, Chile · 2001 — Presente</span>
+      <h1 class="flicker-light">Mundo Mágico</h1>
+      <p class="hero-tagline">
+        <strong>Mientras la luz esté encendida, todo está bien.</strong><br>
+        Un universo transmedia de horror psicológico, memoria y oscuridad.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#juego" class="btn">Explorar el Juego</a>
+        <a href="#reel" class="btn btn-ghost">Ver Teaser Oficial</a>
+      </div>
+
+      <!-- Pilares del Universo Transmedia -->
+      <div class="universe-pillars">
+        <a href="#novela" class="pillar">
+          <span class="font-mono">01 // PAPEL</span>
+          <strong>Novela Gráfica</strong>
+        </a>
+        <a href="#juego" class="pillar">
+          <span class="font-mono">02 // INTERACTIVO</span>
+          <strong>Survival Horror</strong>
+        </a>
+        <a href="#pelicula" class="pillar">
+          <span class="font-mono">03 // CINE</span>
+          <strong>Corto & Largometraje</strong>
+        </a>
+        <a href="#mundo" class="pillar">
+          <span class="font-mono">04 // ARCHIVO</span>
+          <strong>Locaciones</strong>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Franja atmosférica -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Con luz estás a salvo <b>✦</b> Sin luz, te cazan <b>✦</b> Caso Isidora <b>✦</b> Clausurado en 2001 <b>✦</b> El parque no duerme <b>✦</b></span>
+      <span>Con luz estás a salvo <b>✦</b> Sin luz, te cazan <b>✦</b> Caso Isidora <b>✦</b> Clausurado en 2001 <b>✦</b> El parque no duerme <b>✦</b></span>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 1: REEL / TEASER -->
+  <section id="reel" class="section section-dark">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="font-mono section-tag">Archivo Audiovisual // 01</span>
+        <h2 class="section-title">El Show Comienza</h2>
+        <p class="section-desc">Adéntrate en las ruinas del mítico parque de diversiones infantil convertido en un fantasma de su propio pasado.</p>
+      </div>
+
+      <div class="trailer-frame reveal">
+        <iframe src="https://www.youtube.com/embed/hNJVTTQOgAY" title="Teaser Mundo Mágico" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: EL VIDEOJUEGO -->
+  <section id="juego" class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="font-mono section-tag">Experiencia Interactiva // 02</span>
+        <h2 class="section-title">El Videojuego</h2>
+        <p class="section-desc">Sobrevive al turno nocturno. Gestiona tus fuentes de luz, descifra los ecos del parque y enfrenta lo que acecha en la penumbra.</p>
+      </div>
+
+      <div class="game-showcase reveal">
+        <div class="game-visual">
+          <img src="Assest/A1.png" alt="Captura del videojuego Mundo Mágico">
+        </div>
+        <div class="game-info">
+          <span class="font-mono" style="color: var(--amber-light);">En Desarrollo · Vertical Slice</span>
+          <h3 style="font-size: 1.9rem; margin: 0.5rem 0 1rem;">Turno Nocturno</h3>
+          <p style="font-size: 0.95rem;">La luz es tu única regla. Recorre el parque clausurado, el teatro en ruinas y los pasillos del hospital en una experiencia de terror atmosférico en primera y tercera persona.</p>
+
+          <ul class="game-specs">
+            <li><span>Género</span><span>Terror Psicológico / Survival</span></li>
+            <li><span>Perspectiva</span><span>Híbrida (1ª y 3ª Persona)</span></li>
+            <li><span>Mecánica Central</span><span>Gestión de Luz y Sigilo</span></li>
+            <li><span>Estado</span><span>Prototipo / Demo en camino</span></li>
+          </ul>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <a href="#novedades" class="btn btn-sm">Acceso a Demo</a>
+            <a href="#mundo" class="btn btn-ghost btn-sm">Ver Arte Conceptual</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: LA NOVELA GRÁFICA -->
+  <section id="novela" class="section section-dark">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="font-mono section-tag">Origen Literario // 03</span>
+        <h2 class="section-title">La Novela Gráfica</h2>
+        <p class="section-desc">Dos libros. Un parque clausurado. Una niña llamada Isidora.</p>
+      </div>
+
+      <div class="lore-box reveal">
+        <div class="lore-meta font-mono">
+          <span>SANTIAGO CONTEMPORÁNEO</span>
+          <span>•</span>
+          <span>13 AÑOS DESPUÉS DEL CIERRE (2001)</span>
+        </div>
+        <p>
+          <strong>Mundo Mágico “El Show Comienza”</strong> utiliza al mítico parque de diversiones infantil para darle un giro oscuro, transformándolo en un relato que cruza el drama humano con el suspenso y el terror psicológico.
+        </p>
+        <p style="margin-top: 1rem;">
+          <strong>Alfredo (67)</strong>, incapaz de superar su pasado como actor, trabaja como auxiliar en la casa de acogida para enfermos terminales <em>“El Buen Samaritano”</em>. Allí forja un vínculo profundo con <strong>Isidora (9)</strong>, una niña que padece leucemia terminal. Cuando <strong>Rafaela (36)</strong>, directora del hogar, prohíbe las visitas debido al comportamiento errático de Alfredo, la frontera entre la realidad, la culpa y las sombras del viejo parque comienza a desmoronarse.
+        </p>
+      </div>
+
+      <div class="books-grid">
+        <article class="book-card featured reveal">
+          <div class="book-cover">
+            <span class="badge">Disponible</span>
+            <img src="Assest/2.jpg" alt="Portada Novela Gráfica Mundo Mágico">
+          </div>
+          <h3>Mundo Mágico: El Show Comienza</h3>
+          <p>La novela gráfica original. 132 páginas de terror adulto, drama y misterio ilustradas con una atmósfera opresiva.</p>
+          <a href="#" class="btn btn-sm">Leer / Conseguir</a>
+        </article>
+
+        <article class="book-card reveal">
+          <div class="book-cover">
+            <span class="badge" style="background: #222; border: 1px solid var(--amber-light); color: var(--amber-light);">Próximamente</span>
+            <img src="Assest/3.jpg" alt="Precuela Digital Mundo Mágico">
+          </div>
+          <h3>Archivo Cero (Precuela)</h3>
+          <p>Edición digital expandida que explora los últimos días antes del cierre definitivo del parque en el año 2001.</p>
+          <a href="#novedades" class="btn btn-ghost btn-sm">Notificarme</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: EL MUNDO (GALERÍA POR LOCACIONES) -->
+  <section id="mundo" class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="font-mono section-tag">Archivo Visual // 04</span>
+        <h2 class="section-title">El Mundo</h2>
+        <p class="section-desc">Arte conceptual y entornos del universo. Haz clic en cualquier archivo para inspeccionarlo en alta resolución.</p>
+      </div>
+
+      <!-- Locación 1: El Parque -->
+      <div class="location-group reveal">
+        <div class="location-header">
+          <h3>01. El Parque Abandonado</h3>
+          <span class="font-mono">Sector Exterior // Clausurado</span>
+        </div>
+        <div class="gallery-grid">
+          <figure class="art-card" onclick="openLightbox('Assest/acc8a7da-d751-40e9-b5f1-3a2147e19b61.png', 'El Parque — La Entrada Principal')">
+            <img loading="lazy" src="Assest/acc8a7da-d751-40e9-b5f1-3a2147e19b61.png" alt="La entrada de Mundo Mágico">
+            <figcaption class="art-caption">
+              <span>La Entrada</span>
+              <small>[AMPLIAR +]</small>
+            </figcaption>
+          </figure>
+          <figure class="art-card" onclick="openLightbox('Assest/Parque de diversiones abandonado bajo la lluvia.png', 'El Parque — Autos Chocadores bajo la lluvia')">
+            <img loading="lazy" src="Assest/Parque de diversiones abandonado bajo la lluvia.png" alt="Autos chocadores bajo la lluvia">
+            <figcaption class="art-caption">
+              <span>Autos Chocadores</span>
+              <small>[AMPLIAR +]</small>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Locación 2: El Teatro -->
+      <div class="location-group reveal">
+        <div class="location-header">
+          <h3>02. El Teatro</h3>
+          <span class="font-mono">Escenario Principal // Zona Restringida</span>
+        </div>
+        <div class="gallery-grid">
+          <figure class="art-card" onclick="openLightbox('Assest/Isidora en el teatro abandonado.png', 'El Teatro — Ecos en las butacas')">
+            <img loading="lazy" src="Assest/Isidora en el teatro abandonado.png" alt="El teatro abandonado">
+            <figcaption class="art-caption">
+              <span>El Escenario</span>
+              <small>[AMPLIAR +]</small>
+            </figcaption>
+          </figure>
+          <figure class="art-card" onclick="openLightbox('Assest/Entrada abandonada de Mundomágico.png', 'El Teatro — Isidora y las sombras')">
+            <img loading="lazy" src="Assest/Entrada abandonada de Mundomágico.png" alt="Isidora en Mundo Mágico">
+            <figcaption class="art-caption">
+              <span>Isidora</span>
+              <small>[AMPLIAR +]</small>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Locación 3: El Hospital -->
+      <div class="location-group reveal" style="margin-bottom: 0;">
+        <div class="location-header">
+          <h3>03. El Hospital & Casa de Acogida</h3>
+          <span class="font-mono">Ala Nocturna // El Buen Samaritano</span>
+        </div>
+        <div class="gallery-grid">
+          <figure class="art-card" onclick="openLightbox('Assest/Exploración nocturna en hospital abandonado.png', 'El Hospital — Pasillo de Urgencias')">
+            <img loading="lazy" src="Assest/Exploración nocturna en hospital abandonado.png" alt="Exploración nocturna en hospital">
+            <figcaption class="art-caption">
+              <span>Urgencias</span>
+              <small>[AMPLIAR +]</small>
+            </figcaption>
+          </figure>
+          <figure class="art-card" onclick="openLightbox('Assest/4.jpg', 'El Hospital — El Superviviente')">
+            <img loading="lazy" src="Assest/4.jpg" alt="El superviviente">
+            <figcaption class="art-caption">
+              <span>El Superviviente</span>
+              <small>[AMPLIAR +]</small>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: LA PELÍCULA -->
+  <section id="pelicula" class="section section-dark">
+    <div class="container">
+      <div class="film-banner reveal">
+        <div>
+          <span class="font-mono section-tag">Producción Cinematográfica // 05</span>
+          <h2 class="section-title" style="font-size: clamp(1.8rem, 3.5vw, 2.8rem);">La Película & Corto Animado</h2>
+          <p style="font-size: 1.02rem; max-width: 600px;">
+            Una pieza audiovisual que expande la mitología del universo, revelando los sucesos previos al cierre del parque y el origen de la maldición que persigue a Alfredo.
+          </p>
+        </div>
+        <div style="text-align: center;">
+          <span class="font-mono" style="display: block; color: var(--amber-light); margin-bottom: 1rem;">ESTRENO EN PRODUCCIÓN</span>
+          <a href="#reel" class="btn btn-ghost">Ver Adelanto</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 6: NOVEDADES / BITÁCORA -->
+  <section id="novedades" class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="font-mono section-tag">Registro de Desarrollo // 06</span>
+        <h2 class="section-title">Bitácora del Universo</h2>
+      </div>
+
+      <div class="timeline reveal">
+        <div class="timeline-item">
+          <span class="font-mono timeline-date">PRÓXIMAMENTE</span>
+          <h4>Lanzamiento de Demo Jugable & Teaser Extendido</h4>
+          <p>Primera prueba pública jugable enfocada en la exploración del parque y las mecánicas de supervivencia con luz.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="font-mono timeline-date">2027</span>
+          <h4>Expansión Transmedia: Precuela Digital y Cortometraje</h4>
+          <p>Estreno oficial del corto animado y publicación del segundo volumen digital de la saga Mundo Mágico.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-logo">MUNDO MÁGICO</div>
+    <p class="footer-quote">Con luz estás a salvo · Sin luz, te cazan</p>
+    
+    <div class="social-links">
+      <a href="#reel">YouTube</a>
+      <a href="#novela">Instagram</a>
+      <a href="#juego">Steam / Itch.io</a>
+      <a href="#novedades">Contacto</a>
+    </div>
+
+    <p class="copyright">© 2026 Universo Mundo Mágico. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- LIGHTBOX VISOR DE ARTE -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">CERRAR [ESC]</button>
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-caption" id="lightbox-cap"></div>
+  </div>
+
+  <script>
+    // 1. Efecto linterna interactiva en el Hero
+    const hero = document.getElementById('hero');
+    const spotlight = document.getElementById('spotlight');
+    hero.addEventListener('mousemove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      spotlight.style.setProperty('--x', `${x}%`);
+      spotlight.style.setProperty('--y', `${y}%`);
+    });
+
+    // 2. Navbar sólido al hacer scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // 3. Animaciones de aparición suaves (compatibles con todos los navegadores)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 4. Fallback elegante si falta alguna imagen
+    document.querySelectorAll('img').forEach(img => {
+      function markMissing() {
+        img.removeAttribute('src');
+        img.classList.add('falta');
+      }
+      img.addEventListener('error', markMissing);
+      if (img.complete && img.naturalWidth === 0) markMissing();
+    });
+
+    // 5. Lightbox para inspeccionar arte del mundo
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCap = document.getElementById('lightbox-cap');
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxCap.textContent = caption;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>
