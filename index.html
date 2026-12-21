@@ -30,7 +30,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Oswald:wght@500;700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Oswald:wght@500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js');window.__mov=/[?&]mov=1/.test(location.search)||/(^|;)mov:1(;|$)/.test(window.name);if(window.__mov)document.documentElement.classList.add('mov')</script>
 <style>
 :root{--yellow:#FFFFFF;--black:#0A0A0A;--cream:#F2F2F0;--red:#0A0A0A;
@@ -574,37 +574,6 @@ html.menu-on #arriba{opacity:0}
 .reel-parrafos p:first-child{font-size:clamp(1.4rem,2vw,2rem);line-height:1.22;opacity:1}
 .reel-parrafos p.por{opacity:.55;font-style:italic}
 @media(max-width:900px){.escena{grid-template-columns:minmax(0,1fr)}.reel-marco{aspect-ratio:4/3}}
-/* GUÍA DE ESTILO (axiomr.webflow.io/style-guide)
-   Accent #ff3b00 · Primary #0e0e0e · Neutral #0a0a0a · Body #5e5e5e · Gray #8a8a86 · Stroke #d9d9d9 · Fondo #f2f2f0
-   Títulos H1 132 · H2 72 · H3 52 · H4 40 · H5 32 · H6 18 (px) */
-:root{--accent:#ff3b00;--primary:#0e0e0e;--text:#5e5e5e;--gray:#8a8a86;--stroke:#d9d9d9;--red:#ff3b00;
-  --mono:'JetBrains Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace}
-::selection{background:var(--accent);color:#fff}
-.crema,.amarillo,.vista{--line:var(--stroke)}
-.oscuro,.portada{--line:rgba(255,255,255,.18)}
-/* escala de títulos */
-/* el titular de portada es una frase larga: se queda en 6.7vw para que quepa en 3 o 4 líneas */
-h2{font-size:clamp(2.6rem,5.2vw,4.5rem);line-height:1;max-width:20ch}
-.reel-texto h2{font-size:clamp(2.6rem,5.2vw,4.5rem)}
-.final h2{font-size:clamp(3rem,9.2vw,8.25rem);line-height:.98}
-.v-cuerpo h2{font-size:clamp(2.6rem,9.2vw,8.25rem)}
-.obra h3,.pasos h3,.ficha h3{font-size:clamp(1.9rem,3.6vw,3.25rem)}
-.creacion h3{font-size:clamp(1.5rem,2vw,2rem)}
-/* acento en botones y estados */
-.btn::before{background:var(--accent)}
-.btn:hover,.btn.linea:hover,.oscuro .btn:hover{color:#fff;border-color:var(--accent)}
-.final .btn:first-child{background:var(--accent);border-color:var(--accent);color:#fff}
-.final .btn:first-child::before{background:#fff}
-.final .btn:first-child:hover{color:var(--primary);border-color:#fff}
-/* texto de lectura en gris de la guía */
-:is(.crema,.amarillo) :is(.nos-texto,.obra,.pasos li,.formato,.tarjeta,.creacion,.boletin) p,.v-texto p,.v-ficha dd{color:var(--text);opacity:1}
-.oscuro .tag,.portada .tag{color:var(--gray);opacity:1}
-/* puntos de estado y REC con el acento */
-.estado i,.tc-vivo i,.rec-dot{background:var(--accent)!important}
-/* arreglos de la barra superior en escritorio */
-.menu-pie{display:none}
-@media(max-width:960px){.menu-pie{display:flex}}
-@media(max-width:1560px){.estado span{display:none}}
 </style>
 </head>
 <body>
