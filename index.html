@@ -101,25 +101,12 @@ window.CONTENIDO = {
   //  titulo: opcional (si lo dejas vacío dice "Imaginario Colectivo").
   //  texto: lista de párrafos; el primero se ve más grande. Para inglés: { es: "...", en: "..." }
   //  Si no escribes texto y mostrarGuias es false, el reel ocupa todo el ancho.
-  reelTexto: { titulo: "", texto: [
-    "Imaginario Colectivo es una productora y estudio creativo dirigido por Majo Einfalt y Cristián Grez Donoso. Como dupla creativa, desarrollamos y producimos contenidos en diversos formatos y géneros: ficción, documental y microseries.",
-    "Desarrollamos proyectos que conectan pasado y presente, que entretienen, pero también interpelan; que profundizan en lo humano y por sobre todo en la idiosincrasia chilena, pero con un corazón universal."
-  ] },
+  reelTexto: { titulo: "", texto: [] },
 
 
   // ━━━ FESTIVALES, LABORATORIOS Y MERCADOS ━━━━━━━━━━━━━━━━━━━━━━━
   // FESTIVALES, LABORATORIOS Y MERCADOS (etiquetas bajo el texto del reel). Vacío = se oculta.
   festivales: ["Clermont-Ferrand", "Lakino Berlin", "Filmets Festival España", "Sanfic", "MTV Open Pitch", "Morbido Lab", "Sanfic Industria", "BIFF Festival de Cine Fantástico de Bruselas", "Festival Internacional de La Habana"],
-
-
-  // ━━━ QUÉ HACEMOS · las 4 áreas ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // QUÉ HACEMOS: las cuatro áreas (titulo, texto, servicios)
-  areas: [
-    { titulo: "Ficción", texto: "Historias originales que exploran distintos géneros, universos y personajes, con una mirada autoral y cinematográfica.", servicios: "Escritura, asesorías, producción, cortometrajes" },
-    { titulo: "Documental", texto: "Historias reales abordadas desde perspectivas propias, combinando investigación, sensibilidad y exploración narrativa.", servicios: "Producción, asesorías, largometraje" },
-    { titulo: "Microseries", texto: "Narrativas breves y originales que exploran nuevos formatos y formas de conectar con las audiencias digitales.", servicios: "Escritura, asesorías, producción" },
-    { titulo: "Corporativo", texto: "Proyectos audiovisuales para marcas e instituciones, desarrollados para comunicar identidades, valores e historias con sentido.", servicios: "Escritura, asesorías, producción, cápsulas, manifiestos" }
-  ],
 
 
   // ━━━ SERVICIOS AUDIOVISUALES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -133,6 +120,18 @@ window.CONTENIDO = {
       { titulo: "Producción audiovisual", texto: "Llevamos las ideas a la pantalla. Nos encargamos de la producción integral de proyectos audiovisuales, desde la planificación y desarrollo hasta el rodaje y la postproducción. Trabajamos con equipos creativos y técnicos especializados para dar forma a cada proyecto, cuidando tanto su ejecución como su propuesta visual y narrativa." }
     ]
   },
+
+
+  // ━━━ QUÉ HACEMOS · las 4 áreas ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // QUÉ HACEMOS: las cuatro áreas (titulo, texto, servicios)
+  areas: [
+    { titulo: "Ficción", texto: "Historias originales que exploran distintos géneros, universos y personajes, con una mirada autoral y cinematográfica.", servicios: "Escritura, asesorías, producción, cortometrajes" },
+    { titulo: "Documental", texto: "Historias reales abordadas desde perspectivas propias, combinando investigación, sensibilidad y exploración narrativa.", servicios: "Producción, asesorías, largometraje" },
+    { titulo: "Microseries", texto: "Narrativas breves y originales que exploran nuevos formatos y formas de conectar con las audiencias digitales.", servicios: "Escritura, asesorías, producción" },
+    { titulo: "Corporativo", texto: "Proyectos audiovisuales para marcas e instituciones, desarrollados para comunicar identidades, valores e historias con sentido.", servicios: "Escritura, asesorías, producción, cápsulas, manifiestos" }
+  ],
+
+
 
 
   // ━━━ REEL CORPORATIVO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -246,7 +245,10 @@ window.CONTENIDO = {
   // NOSOTROS: el origen del colectivo. Escribe aquí tu historia real (cuándo y por qué nació, quiénes lo fundaron).
   //  texto: uno o varios párrafos. El primero se ve grande. Para inglés: { es: "...", en: "..." }
   //  desde: año de origen, ej "2012". foto: foto del equipo, ej "material/equipo.jpg". pie: leyenda de la foto.
-  nosotros: { texto: [], desde: "", foto: "", pie: "" },
+  nosotros: { texto: [
+    "Imaginario Colectivo es una productora y estudio creativo dirigido por Majo Einfalt y Cristián Grez Donoso. Como dupla creativa, desarrollamos y producimos contenidos en diversos formatos y géneros: ficción, documental y microseries.",
+    "Desarrollamos proyectos que conectan pasado y presente, que entretienen, pero también interpelan; que profundizan en lo humano y por sobre todo en la idiosincrasia chilena, pero con un corazón universal."
+  ], desde: "", foto: "", pie: "" },
 
 
   // ━━━ NEWSLETTER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -967,6 +969,7 @@ h2{font-size:clamp(2.6rem,5.2vw,4.5rem);line-height:1;max-width:20ch}
   --sub:'Barlow Condensed','Arial Narrow',sans-serif;            /* subtítulos */
   --body:'Space Grotesk',system-ui,sans-serif;                   /* texto corrido */
 }
+.presenta{text-align:right;padding:clamp(32px,5vw,64px) var(--pad)}.presenta p{margin:0 0 6px;text-transform:uppercase;font-size:clamp(1rem,1.5vw,1.4rem)}
 /* PORTADA A PANTALLA COMPLETA */
 header.titular.oscuro{display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;padding:110px var(--pad) 28px;background:#000;color:#fff}
 .titular>.meta{display:none}
@@ -1005,13 +1008,13 @@ header.titular.oscuro{display:flex;flex-direction:column;justify-content:flex-en
   <svg class="marca-hero" viewBox="0 0 1000 225" aria-hidden="true"><text x="0" y="215" font-size="250" textLength="1000" lengthAdjust="spacingAndGlyphs">IMAGINARIO</text></svg>
   <figure class="hero-foto" id="hero-foto"></figure>
   <div class="bajada">
-    <div class="baja-texto"><p>Somos un pequeño estudio creativo: creación y realización de contenido.</p><span class="tag">Ficción / Series / Documentales / Branded content</span></div>
     <div class="btns"><a class="btn" href="#proyectos">Ver proyectos</a><a class="btn linea" href="#contacto">Contactar</a></div>
   </div>
 </header>
 <!-- ======================================================================
      REEL + TEXTO DE IMAGINARIO · CONTENIDO.reel, reelTexto, festivales
      ====================================================================== -->
+<div class="presenta crema"><p>Somos un pequeño estudio creativo: creación y realización de contenido.</p><span class="tag">Ficción / Series / Documentales / Branded content</span></div>
 <div class="portada" id="visor-scroll">
   <div class="escena">
     <div class="reel-marco">
@@ -1059,15 +1062,6 @@ header.titular.oscuro{display:flex;flex-direction:column;justify-content:flex-en
   <div class="cabeza"><h2>Nosotros</h2><p>El origen del colectivo.</p></div>
   <div class="nos-grid"><div class="nos-texto" id="nos-texto"></div><figure class="nos-foto" id="nos-foto"></figure></div>
 </section>
-
-<!-- ======================================================================
-     QUÉ HACEMOS (4 áreas) · CONTENIDO.areas
-     ====================================================================== -->
-<section class="crema" id="areas">
-  <div class="cabeza"><h2>Qué hacemos</h2></div>
-  <ol class="pasos areas" id="lista-areas"></ol>
-</section>
-
 <!-- ======================================================================
      SERVICIOS AUDIOVISUALES + REEL CORPORATIVO · CONTENIDO.servicios, reelCorporativo
      ====================================================================== -->
@@ -1079,6 +1073,15 @@ header.titular.oscuro{display:flex;flex-direction:column;justify-content:flex-en
     <p class="aviso" id="aviso-corp">Espacio para el reel corporativo: agrégalo en el bloque CONTENIDO</p>
   </div>
 </section>
+<!-- ======================================================================
+     QUÉ HACEMOS (4 áreas) · CONTENIDO.areas
+     ====================================================================== -->
+<section class="crema" id="areas">
+  <div class="cabeza"><h2>Qué hacemos</h2></div>
+  <ol class="pasos areas" id="lista-areas"></ol>
+</section>
+
+
 
 <!-- ======================================================================
      DESARROLLO Y PRODUCCIÓN ORIGINAL · CONTENIDO.produccion
@@ -1320,8 +1323,7 @@ if(r.video||r.imagen||!guias) $('aviso-reel').remove();
   const T=C.reelTexto||{}, ps=(T.texto||[]).filter(Boolean), caja=$('reel-texto');
   if(T.titulo) $('reel-titulo').textContent=T.titulo;
   if(ps.length) ps.forEach(t=>$('reel-parrafos').append(el('p',{textContent:t})));
-  else if(guias) $('reel-parrafos').append(el('p',{className:'por',textContent:'Espacio para el texto sobre Imaginario Colectivo: quiénes son, qué hacen y qué los mueve.'}));
-  else{caja.remove();document.querySelector('.escena').classList.add('solo')}
+  else{ $('reel-titulo').remove(); $('reel-parrafos').remove(); }
   { const fs=(C.festivales||[]).filter(Boolean); if(fs.length) fs.forEach(t=>$('fest-lista').append(el('li',{textContent:t}))); else $('festivales').remove(); }
 }
 
