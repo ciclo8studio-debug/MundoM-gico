@@ -109,6 +109,16 @@ window.CONTENIDO = {
   festivales: ["Clermont-Ferrand", "Lakino Berlin", "Filmets Festival España", "Sanfic", "MTV Open Pitch", "Morbido Lab", "Sanfic Industria", "BIFF Festival de Cine Fantástico de Bruselas", "Festival Internacional de La Habana"],
 
 
+  // ━━━ QUÉ HACEMOS · las 4 áreas ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // QUÉ HACEMOS: las cuatro áreas (titulo, texto, servicios)
+  areas: [
+    { titulo: "Ficción", texto: "Historias originales que exploran distintos géneros, universos y personajes, con una mirada autoral y cinematográfica.", servicios: "Escritura, asesorías, producción, cortometrajes" },
+    { titulo: "Documental", texto: "Historias reales abordadas desde perspectivas propias, combinando investigación, sensibilidad y exploración narrativa.", servicios: "Producción, asesorías, largometraje" },
+    { titulo: "Microseries", texto: "Narrativas breves y originales que exploran nuevos formatos y formas de conectar con las audiencias digitales.", servicios: "Escritura, asesorías, producción" },
+    { titulo: "Corporativo", texto: "Proyectos audiovisuales para marcas e instituciones, desarrollados para comunicar identidades, valores e historias con sentido.", servicios: "Escritura, asesorías, producción, cápsulas, manifiestos" }
+  ],
+
+
   // ━━━ SERVICIOS AUDIOVISUALES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // SERVICIOS AUDIOVISUALES
   servicios: {
@@ -120,18 +130,6 @@ window.CONTENIDO = {
       { titulo: "Producción audiovisual", texto: "Llevamos las ideas a la pantalla. Nos encargamos de la producción integral de proyectos audiovisuales, desde la planificación y desarrollo hasta el rodaje y la postproducción. Trabajamos con equipos creativos y técnicos especializados para dar forma a cada proyecto, cuidando tanto su ejecución como su propuesta visual y narrativa." }
     ]
   },
-
-
-  // ━━━ QUÉ HACEMOS · las 4 áreas ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // QUÉ HACEMOS: las cuatro áreas (titulo, texto, servicios)
-  areas: [
-    { titulo: "Ficción", texto: "Historias originales que exploran distintos géneros, universos y personajes, con una mirada autoral y cinematográfica.", servicios: "Escritura, asesorías, producción, cortometrajes" },
-    { titulo: "Documental", texto: "Historias reales abordadas desde perspectivas propias, combinando investigación, sensibilidad y exploración narrativa.", servicios: "Producción, asesorías, largometraje" },
-    { titulo: "Microseries", texto: "Narrativas breves y originales que exploran nuevos formatos y formas de conectar con las audiencias digitales.", servicios: "Escritura, asesorías, producción" },
-    { titulo: "Corporativo", texto: "Proyectos audiovisuales para marcas e instituciones, desarrollados para comunicar identidades, valores e historias con sentido.", servicios: "Escritura, asesorías, producción, cápsulas, manifiestos" }
-  ],
-
-
 
 
   // ━━━ REEL CORPORATIVO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1062,6 +1060,15 @@ header.titular.oscuro{display:flex;flex-direction:column;justify-content:flex-en
   <div class="cabeza"><h2>Nosotros</h2><p>El origen del colectivo.</p></div>
   <div class="nos-grid"><div class="nos-texto" id="nos-texto"></div><figure class="nos-foto" id="nos-foto"></figure></div>
 </section>
+
+<!-- ======================================================================
+     QUÉ HACEMOS (4 áreas) · CONTENIDO.areas
+     ====================================================================== -->
+<section class="crema" id="areas">
+  <div class="cabeza"><h2>Qué hacemos</h2></div>
+  <ol class="pasos areas" id="lista-areas"></ol>
+</section>
+
 <!-- ======================================================================
      SERVICIOS AUDIOVISUALES + REEL CORPORATIVO · CONTENIDO.servicios, reelCorporativo
      ====================================================================== -->
@@ -1073,15 +1080,6 @@ header.titular.oscuro{display:flex;flex-direction:column;justify-content:flex-en
     <p class="aviso" id="aviso-corp">Espacio para el reel corporativo: agrégalo en el bloque CONTENIDO</p>
   </div>
 </section>
-<!-- ======================================================================
-     QUÉ HACEMOS (4 áreas) · CONTENIDO.areas
-     ====================================================================== -->
-<section class="crema" id="areas">
-  <div class="cabeza"><h2>Qué hacemos</h2></div>
-  <ol class="pasos areas" id="lista-areas"></ol>
-</section>
-
-
 
 <!-- ======================================================================
      DESARROLLO Y PRODUCCIÓN ORIGINAL · CONTENIDO.produccion
@@ -1095,7 +1093,7 @@ header.titular.oscuro{display:flex;flex-direction:column;justify-content:flex-en
      NUESTROS PROYECTOS (catálogo con slider) · CONTENIDO.proyectos
      ====================================================================== -->
 <section class="crema" id="proyectos">
-  <div class="cabeza"><h2>proyectos</h2><p>Lo que hemos imaginado y llevado a pantalla y papel.</p></div>
+  <div class="cabeza"><h2>Nuestros proyectos</h2><p>Lo que hemos imaginado y llevado a pantalla y papel.</p></div>
   <div class="filtros" id="filtros" role="group" aria-label="Filtrar proyectos"></div>
   <div class="catalogo" id="catalogo" role="group" aria-roledescription="catálogo" aria-label="Proyectos">
     <div class="flechas">
