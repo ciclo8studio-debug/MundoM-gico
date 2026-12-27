@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSICOFONIA — A Film by Majo Einfalt &amp; Cristian Grez Donoso</title>
+  <meta name="description" content="PSICOFONIA. Un film de Majo Einfalt & Cristian Grez Donoso protagonizado por Nicolás de Terán. Imaginario Colectivo / Panda Films. Official Selection Cine Horror Mostra de Cinema 2025." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Oswald (brutalist display), Space Mono (VHS HUD / credits), Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Oswald:wght@500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            abyss: '#070606',
+            crimson: '#c4121a',
+            crimsonHot: '#ff1e27',
+            bone: '#ece6dc',
+            cyanWood: '#4a7073',
+            amberMatch: '#e69a3c',
+            clapperYellow: '#d9b526',
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --abyss: #070606;
+      --crimson: #c4121a;
+      --crimson-hot: #ff1e27;
+      --bone: #ece6dc;
+      --cyan-wood: #4a7073;
+      --amber-match: #e69a3c;
+    }
+
+    /* Strict brutalist zero border-radius */
+    *, *::before, *::after {
+      border-radius: 0 !important;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--abyss);
+      color: var(--bone);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Analog 35mm film grain overlay */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0.085;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      animation: grainShift 0.25s steps(2) infinite;
+    }
+
+    @keyframes grainShift {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(-1%, 1%); }
+      100% { transform: translate(1%, -1%); }
+    }
+
+    /* Subtle VHS tracking scanlines */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 79;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px
+      );
+      opacity: 0.45;
+    }
+
+    /* Occasional red-gel vignette breathing pulse */
+    .red-gel-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 78;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(196, 18, 26, 0.14) 85%, rgba(7, 6, 6, 0.92) 100%);
+      animation: gelPulse 7s ease-in-out infinite;
+    }
+
+    @keyframes gelPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 0.95; }
+    }
+
+    /* Chromatic aberration / bleeding VHS horror title */
+    .vhs-title {
+      position: relative;
+      display: inline-block;
+      color: var(--bone);
+      text-shadow:
+        -3px 0 0 rgba(255, 30, 39, 0.72),
+        3px 0 0 rgba(74, 112, 115, 0.65),
+        0 0 42px rgba(196, 18, 26, 0.52);
+      animation: titleBreathe 5.5s ease-in-out infinite;
+      transition: transform 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .vhs-title:hover {
+      text-shadow:
+        -6px 0 0 rgba(255, 30, 39, 0.95),
+        6px 0 0 rgba(74, 112, 115, 0.9),
+        0 0 65px rgba(255, 30, 39, 0.75);
+      transform: skewX(-2deg);
+    }
+
+    @keyframes titleBreathe {
+      0%, 100% { opacity: 0.95; filter: contrast(1.05); }
+      50% { opacity: 1; filter: contrast(1.18) brightness(1.05); }
+    }
+
+    /* REC dot blink */
+    .rec-dot {
+      animation: recBlink 1.1s steps(1) infinite;
+    }
+    @keyframes recBlink {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.15; }
+    }
+
+    /* 3D VHS Sleeve Box Stage */
+    .vhs-stage {
+      perspective: 1600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vhs-box {
+      position: relative;
+      width: 270px;
+      height: 430px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: grab;
+    }
+
+    @media (min-width: 640px) {
+      .vhs-box {
+        width: 300px;
+        height: 480px;
+      }
+    }
+
+    .vhs-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border: 1px solid rgba(236, 230, 220, 0.22);
+      overflow: hidden;
+    }
+
+    /* Worn crimson VHS paper texture */
+    .vhs-worn-red {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.08) 0px,
+          rgba(0, 0, 0, 0.08) 1px,
+          transparent 1px,
+          transparent 6px
+        ),
+        linear-gradient(155deg, #c4121a 0%, #8f0b11 55%, #5c060a 100%);
+      box-shadow: inset 0 0 55px rgba(7, 6, 6, 0.68);
+    }
+
+    .vhs-front {
+      transform: translateZ(26px);
+    }
+
+    .vhs-back {
+      transform: rotateY(180deg) translateZ(26px);
+    }
+
+    .vhs-spine {
+      width: 52px;
+      height: 100%;
+      left: 50%;
+      margin-left: -26px;
+      transform: rotateY(-90deg) translateZ(150px);
+      background: linear-gradient(to right, #6b080d, #c4121a 35%, #a10d14 70%, #4d0407);
+      border: 1px solid rgba(236, 230, 220, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+
+    @media (max-width: 639px) {
+      .vhs-spine {
+        transform: rotateY(-90deg) translateZ(135px);
+      }
+    }
+
+    .vhs-tape-side {
+      width: 52px;
+      height: 100%;
+      left: 50%;
+      margin-left: -26px;
+      transform: rotateY(90deg) translateZ(150px);
+      background: #0e0c0c;
+      border: 1px solid rgba(236, 230, 220, 0.16);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #0e0c0c 0px,
+        #0e0c0c 14px,
+        #1a1717 14px,
+        #1a1717 16px
+      );
+    }
+
+    @media (max-width: 639px) {
+      .vhs-tape-side {
+        transform: rotateY(90deg) translateZ(135px);
+      }
+    }
+
+    /* Clapperboard diagonal stripes */
+    .clapper-stripes {
+      background: repeating-linear-gradient(
+        -55deg,
+        #070606 0px,
+        #070606 24px,
+        #d9b526 24px,
+        #d9b526 48px
+      );
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Contact sheet filmstrip scrollbar */
+    .filmstrip-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .filmstrip-scroll::-webkit-scrollbar-track {
+      background: #0c0a0a;
+    }
+    .filmstrip-scroll::-webkit-scrollbar-thumb {
+      background: #c4121a;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070606;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #421012;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c4121a;
+    }
+  </style>
+</head>
+<body class="bg-abyss text-bone antialiased selection:bg-crimson selection:text-bone">
+  <!-- Atmospheric overlays -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="red-gel-vignette" aria-hidden="true"></div>
+
+  <!-- ==================== PERSISTENT MINIMAL TOP BAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 border-b border-bone/15 bg-abyss/80 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 sm:h-14 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase">
+      <a href="#top" class="flex items-center gap-2.5 text-bone hover:text-crimsonHot transition-colors">
+        <span class="w-2 h-2 bg-crimsonHot rec-dot"></span>
+        <span class="font-bold">PSICOFONIA</span>
+        <span class="hidden sm:inline text-bone/40">/ IMAGINARIO COLECTIVO</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-bone/65">
+        <a href="#cinta" class="hover:text-bone transition-colors">VHS</a>
+        <a href="#sinopsis" class="hover:text-bone transition-colors">Sinopsis</a>
+        <a href="#expediente" class="hover:text-bone transition-colors">Claqueta</a>
+        <a href="#festivales" class="hover:text-bone transition-colors">Festivales</a>
+        <a href="#fotogramas" class="hover:text-bone transition-colors">Contact Sheet</a>
+      </nav>
+
+      <!-- Global Audio Toggle Button -->
+      <button id="header-audio-btn" type="button" onclick="togglePsychophonyAudio()" class="px-3 py-1.5 border border-crimson bg-crimson/15 hover:bg-crimson text-bone transition-colors flex items-center gap-2">
+        <span id="header-audio-dot" class="w-1.5 h-1.5 bg-bone/50"></span>
+        <span id="header-audio-label">AUDIO OFF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. HERO SECTION (100vh) ==================== -->
+  <section id="top" class="relative min-h-screen flex flex-col justify-between pt-20 pb-8 px-4 sm:px-8 lg:px-12 border-b border-bone/15 overflow-hidden">
+    <!-- Background moody red-gel + cyan-wood silhouette ambience -->
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true" style="background: radial-gradient(circle at 50% 48%, rgba(196,18,26,0.28) 0%, rgba(7,6,6,0.88) 58%, #070606 100%), linear-gradient(125deg, rgba(74,112,115,0.12) 0%, transparent 40%, rgba(230,154,60,0.06) 100%);"></div>
+
+    <!-- Top VHS HUD Row -->
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-bone/75">
+      <div class="flex items-center gap-3">
+        <span class="text-crimsonHot font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 bg-crimsonHot rec-dot inline-block"></span> REC
+        </span>
+        <span class="text-bone/40">|</span>
+        <span>PLAY ▸</span>
+        <span class="hidden sm:inline text-bone/50" id="hud-timecode">SP 00:23:08:22</span>
+      </div>
+
+      <div class="border border-bone/25 bg-abyss/70 px-3 py-1 text-[9px] sm:text-[10px] tracking-[0.22em] text-bone/90 text-center">
+        CINE HORROR MOSTRA DE CINEMA · OFFICIAL SELECTION 2025 · OUTUBRO 2025
+      </div>
+
+      <div class="hidden md:block text-cyanWood">
+        TAPE #03 / LOS MOROS
+      </div>
+    </div>
+
+    <!-- Center Monumental Title -->
+    <div class="relative z-10 my-auto text-center py-10">
+      <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.35em] text-crimson mb-4 sm:mb-6">
+        Imaginario Colectivo &amp; Panda Films presentan
+      </p>
+
+      <h1 class="font-display font-bold uppercase leading-[0.82] tracking-[-0.03em] select-none">
+        <span class="vhs-title text-[16vw] sm:text-[14vw] md:text-[128px] lg:text-[168px]">
+          PSICOFONIA
+        </span>
+      </h1>
+
+      <p class="font-mono text-[11px] sm:text-sm uppercase tracking-[0.26em] text-bone/75 mt-5 sm:mt-7">
+        Un film de <span class="text-bone font-bold">Majo Einfalt</span> &amp; <span class="text-bone font-bold">Cristian Grez Donoso</span>
+      </p>
+      <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-amberMatch mt-2">
+        Protagonizado por Nicolás de Terán
+      </p>
+
+      <!-- Brutalist CTA + Live Waveform trigger -->
+      <div class="mt-9 sm:mt-11 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button id="hero-play-btn" type="button" onclick="playAndScrollToTape()" class="w-full sm:w-auto px-8 py-4 border border-crimsonHot bg-crimson hover:bg-crimsonHot text-bone font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.22em] transition-all flex items-center justify-center gap-3">
+          <span>[ REPRODUCIR CINTA ]</span>
+        </button>
+        <a href="#sinopsis" class="w-full sm:w-auto px-7 py-4 border border-bone/30 hover:border-bone bg-abyss/60 text-bone/85 hover:text-bone font-mono text-xs uppercase tracking-[0.22em] transition-all">
+          [ LEER EXPEDIENTE ]
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Tape Deck Live Audio Visualizer Strip -->
+    <div id="tape-deck" class="relative z-10 border-t border-bone/15 pt-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/65 w-full md:w-auto">
+        <span id="deck-status" class="text-crimsonHot font-bold">STANDBY</span>
+        <span class="text-bone/30">/</span>
+        <span>PORTIZ MUSIC · DARK AMBIENT + VHS HISS SYNTH</span>
+      </div>
+
+      <!-- Live Canvas Waveform -->
+      <canvas id="audio-visualizer" class="w-full md:w-96 h-10 border border-bone/15 bg-black/70 block"></canvas>
+
+      <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50 hidden lg:block">
+        23/08/22 · R RESTRICTED
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. INTERACTIVE 3D VHS BOX / SLEEVE SHOWCASE ==================== -->
+  <section id="cinta" class="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-12 border-b border-bone/15 bg-[#0a0808]">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+      <!-- Left: 3D Interactive VHS Box -->
+      <div class="lg:col-span-7 flex flex-col items-center">
+        <div class="vhs-stage w-full py-8" id="vhs-stage">
+          <div class="vhs-box" id="vhs-box">
+            <!-- FRONT COVER -->
+            <div class="vhs-face vhs-front vhs-worn-red p-5 flex flex-col justify-between">
+              <div class="flex items-start justify-between border-b border-bone/30 pb-2">
+                <span class="font-mono text-[8px] tracking-[0.22em] uppercase text-bone/90">Imaginario Colectivo<br />Presents</span>
+                <span class="border border-bone px-1.5 py-0.5 font-mono text-[9px] font-bold">R</span>
+              </div>
+
+              <div class="text-center my-auto relative">
+                <!-- Stylized worn house silhouette SVG -->
+                <svg class="w-full h-44 opacity-40 mb-2" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0" y="0" width="240" height="160" fill="#070606" fill-opacity="0.35"/>
+                  <path d="M20 120 L120 45 L220 120" stroke="#070606" stroke-width="5"/>
+                  <rect x="48" y="88" width="144" height="62" fill="#070606" fill-opacity="0.72"/>
+                  <rect x="108" y="108" width="24" height="42" fill="#ff1e27" fill-opacity="0.55"/>
+                  <line x1="66" y1="102" x2="66" y2="128" stroke="#ece6dc" stroke-width="1" stroke-opacity="0.4"/>
+                  <line x1="174" y1="102" x2="174" y2="128" stroke="#ece6dc" stroke-width="1" stroke-opacity="0.4"/>
+                </svg>
+
+                <div class="font-display font-bold text-5xl sm:text-6xl uppercase tracking-tighter text-bone leading-none" style="text-shadow: -2px 2px 0 #070606, 2px -1px 0 rgba(74,112,115,0.5);">
+                  PSICOFONIA
+                </div>
+                <p class="font-mono text-[8px] uppercase tracking-[0.2em] text-bone/90 mt-3">
+                  A Film By<br />
+                  <strong class="text-[9px]">Majo Einfalt &amp; Cristian Grez Donoso</strong>
+                </p>
+              </div>
+
+              <div class="border-t border-bone/30 pt-2 text-center font-mono text-[8px] uppercase tracking-[0.18em] text-bone/85">
+                Starring <span class="font-bold text-bone">Nicolás de Terán</span>
+              </div>
+            </div>
+
+            <!-- BACK COVER -->
+            <div class="vhs-face vhs-back vhs-worn-red p-5 flex flex-col justify-between text-bone">
+              <div>
+                <div class="flex items-center justify-between border-b border-bone/35 pb-2 mb-3">
+                  <span class="font-mono text-[9px] font-bold tracking-[0.2em]">VHS · NTSC · SP</span>
+                  <span class="border border-bone px-1.5 py-0.5 font-mono text-[8px] font-bold">RESTRICTED</span>
+                </div>
+                <p class="font-mono text-[9px] sm:text-[10px] leading-[1.45] uppercase tracking-[0.04em] text-bone/95">
+                  Salvador hears part of the content of a psychophony tape, incredulous decides to go to the house of Los Moros and enter. Nothing strange is observed at the site, but as he listens and advances he will realize that he is not alone.
+                </p>
+              </div>
+
+              <!-- 3 Mini Still Bars -->
+              <div class="grid grid-cols-1 gap-1.5 my-3">
+                <div class="h-10 border border-bone/35 bg-gradient-to-r from-[#1a2829] via-[#4a7073] to-[#0d1112] flex items-end p-1">
+                  <span class="font-mono text-[7px] tracking-widest bg-black/70 px-1">01 / LOS MOROS</span>
+                </div>
+                <div class="h-10 border border-bone/35 bg-gradient-to-r from-[#070606] via-[#e69a3c]/60 to-[#070606] flex items-end p-1">
+                  <span class="font-mono text-[7px] tracking-widest bg-black/70 px-1">02 / EL FÓSFORO</span>
+                </div>
+                <div class="h-10 border border-bone/35 bg-gradient-to-r from-[#070606] via-[#ff1e27]/75 to-[#1f0304] flex items-end p-1">
+                  <span class="font-mono text-[7px] tracking-widest bg-black/70 px-1">03 / LA REVELACIÓN</span>
+                </div>
+              </div>
+
+              <div class="border-t border-bone/35 pt-2 flex items-center justify-between font-mono text-[7px] tracking-widest uppercase">
+                <span>Imaginario Colectivo</span>
+                <span>Panda Films</span>
+              </div>
+            </div>
+
+            <!-- SPINE -->
+            <div class="vhs-face vhs-spine">
+              <span class="border border-bone/80 px-1 py-0.5 font-mono text-[8px] font-bold text-bone">R</span>
+              <span class="font-display font-bold text-2xl tracking-[0.22em] text-bone uppercase" style="writing-mode: vertical-rl; transform: rotate(180deg);">
+                PSICOFONIA
+              </span>
+              <span class="font-mono text-[8px] tracking-widest text-bone/90" style="writing-mode: vertical-rl; transform: rotate(180deg);">
+                VHS
+              </span>
+            </div>
+
+            <!-- RIGHT SIDE (TAPE SHELL) -->
+            <div class="vhs-face vhs-tape-side"></div>
+          </div>
+        </div>
+
+        <!-- Rotation Controls -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+          <button type="button" onclick="rotateVHS('front')" class="px-4 py-2 border border-bone/30 hover:border-crimson hover:bg-crimson/20 transition-colors">
+            [ Portada ]
+          </button>
+          <button type="button" onclick="rotateVHS('spine')" class="px-4 py-2 border border-bone/30 hover:border-crimson hover:bg-crimson/20 transition-colors">
+            [ Lomo ]
+          </button>
+          <button type="button" onclick="rotateVHS('back')" class="px-4 py-2 border border-bone/30 hover:border-crimson hover:bg-crimson/20 transition-colors">
+            [ Contratapa ]
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Editorial Context -->
+      <div class="lg:col-span-5 reveal">
+        <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-crimson mb-3">
+          01 / Edición Física Bootleg
+        </p>
+        <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-[0.92] text-bone mb-6">
+          Objeto de culto<br />
+          <span class="text-crimsonHot">en cinta magnética.</span>
+        </h2>
+        <p class="text-bone/75 text-sm sm:text-base leading-relaxed mb-6">
+          Inspirada en las carátulas rojas gastadas de videoclub de los años 80, la identidad visual de <strong class="text-bone">PSICOFONIA</strong> fue concebida como una pieza física maldita: textura de papel rasgado, tinta roja sangrante y advertencia de restricción.
+        </p>
+        <p class="font-mono text-xs text-cyanWood uppercase tracking-[0.18em] border-l-2 border-cyanWood pl-4 py-1">
+          Mueve el cursor sobre la caja o usa los controles para inspeccionar portada, lomo y contratapa.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. LA SINOPSIS (ES / EN Toggle) ==================== -->
+  <section id="sinopsis" class="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-12 border-b border-bone/15">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-bone/20 pb-6 mb-12 reveal">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-crimson mb-2">
+            02 / La Sinopsis
+          </p>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
+            No está solo.
+          </h2>
+        </div>
+
+        <!-- Sharp brutalist ES / EN language toggle -->
+        <div class="inline-flex border border-bone/30 font-mono text-xs uppercase tracking-[0.2em]">
+          <button id="lang-es" type="button" onclick="setSynopsisLang('es')" class="px-4 py-2 bg-crimson text-bone font-bold transition-colors">
+            ES
+          </button>
+          <button id="lang-en" type="button" onclick="setSynopsisLang('en')" class="px-4 py-2 bg-transparent text-bone/65 hover:text-bone transition-colors">
+            EN
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start reveal">
+        <div class="lg:col-span-8">
+          <blockquote id="synopsis-text" class="font-display text-2xl sm:text-4xl lg:text-[42px] leading-[1.15] tracking-tight text-bone uppercase">
+            “Salvador escucha parte del contenido de una cinta de psicofonías; incrédulo, decide ir a la casa de Los Moros y entrar. No se observa nada extraño en el lugar, pero a medida que escucha y avanza se dará cuenta de que no está solo.”
+          </blockquote>
+        </div>
+
+        <div class="lg:col-span-4 border border-bone/20 bg-black/50 p-6 font-mono text-xs space-y-4">
+          <div class="flex justify-between border-b border-bone/15 pb-2">
+            <span class="text-bone/50">LOCACIÓN</span>
+            <span class="text-cyanWood font-bold">CASA DE LOS MOROS</span>
+          </div>
+          <div class="flex justify-between border-b border-bone/15 pb-2">
+            <span class="text-bone/50">PROTAGONISTA</span>
+            <span class="text-bone">SALVADOR</span>
+          </div>
+          <div class="flex justify-between border-b border-bone/15 pb-2">
+            <span class="text-bone/50">RODAJE</span>
+            <span class="text-amberMatch">23 / 08 / 2022</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-bone/50">GÉNERO</span>
+            <span class="text-crimsonHot font-bold">TERROR ANALÓGICO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. EXPEDIENTE TÉCNICO / CLAQUETA REAL ==================== -->
+  <section id="expediente" class="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-12 border-b border-bone/15 bg-[#090808]">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-12 reveal">
+        <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-crimson mb-2">
+          03 / Expediente Técnico
+        </p>
+        <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
+          Ficha de Producción
+        </h2>
+      </div>
+
+      <!-- Real Clapperboard Design -->
+      <div class="border-2 border-clapperYellow/80 bg-[#0d0c0b] reveal">
+        <!-- Stripes -->
+        <div class="clapper-stripes h-10 sm:h-12 w-full border-b-2 border-clapperYellow/80"></div>
+
+        <!-- Clapper Header Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-clapperYellow/40 font-mono text-xs sm:text-sm">
+          <div class="p-4 border-r border-b sm:border-b-0 border-clapperYellow/40">
+            <span class="block text-[9px] text-clapperYellow/75 tracking-widest mb-1">PROD.</span>
+            <span class="font-bold text-clapperYellow text-base sm:text-lg tracking-wider">PSICOFONIAS</span>
+          </div>
+          <div class="p-4 sm:border-r border-b sm:border-b-0 border-clapperYellow/40">
+            <span class="block text-[9px] text-clapperYellow/75 tracking-widest mb-1">PLANO</span>
+            <span class="font-bold text-bone text-xl sm:text-2xl">1</span>
+          </div>
+          <div class="p-4 border-r border-clapperYellow/40">
+            <span class="block text-[9px] text-clapperYellow/75 tracking-widest mb-1">TOMA</span>
+            <span class="font-bold text-bone text-xl sm:text-2xl">3</span>
+          </div>
+          <div class="p-4">
+            <span class="block text-[9px] text-clapperYellow/75 tracking-widest mb-1">FECHA / SOUND</span>
+            <span class="font-bold text-clapperYellow text-sm sm:text-base">23/08/22 · SYNC</span>
+          </div>
+        </div>
+
+        <!-- Complete Real Credits Grid -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 font-mono text-xs">
+          <div class="p-5 border-b border-bone/15 sm:border-r">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">A Film By / Dirección, Guión &amp; Montaje</span>
+            <span class="text-sm text-bone font-bold">Majo Einfalt &amp; Cristian Grez Donoso</span>
+          </div>
+          <div class="p-5 border-b border-bone/15 lg:border-r">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Protagonista (Cast)</span>
+            <span class="text-sm text-crimsonHot font-bold">Nicolás de Terán</span>
+          </div>
+          <div class="p-5 border-b border-bone/15 sm:border-r lg:border-r-0">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Producción Ejecutiva</span>
+            <span class="text-sm text-bone font-bold">Cristian Grez Donoso</span>
+          </div>
+          <div class="p-5 border-b border-bone/15 lg:border-r">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Producción General</span>
+            <a href="https://www.instagram.com/imaginariocol3ctivo/" target="_blank" rel="noopener noreferrer" class="text-sm text-clapperYellow font-bold hover:underline">
+              Imaginario Colectivo (@imaginariocol3ctivo)
+            </a>
+          </div>
+          <div class="p-5 border-b border-bone/15 sm:border-r">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Coproducción</span>
+            <span class="text-sm text-bone font-bold">Panda Films</span>
+          </div>
+          <div class="p-5 border-b border-bone/15">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Dirección de Arte</span>
+            <span class="text-sm text-bone font-bold">Luz Donoso Macías</span>
+          </div>
+          <div class="p-5 border-b border-bone/15 sm:border-r">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Dirección de Fotografía</span>
+            <span class="text-sm text-bone font-bold">Julio Zúñiga</span>
+          </div>
+          <div class="p-5 border-b border-bone/15 lg:border-r">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Asistente de Fotografía</span>
+            <span class="text-sm text-bone font-bold">Sergio Pino</span>
+          </div>
+          <div class="p-5 border-b border-bone/15 sm:border-r lg:border-r-0">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Sonido</span>
+            <span class="text-sm text-bone font-bold">Rolando Fernández &amp; Moisés Palacios</span>
+          </div>
+          <div class="p-5 border-b sm:border-b-0 border-bone/15 lg:border-r">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Diseño de Póster</span>
+            <span class="text-sm text-bone font-bold">Data Detox Design</span>
+          </div>
+          <div class="p-5 sm:col-span-2 lg:col-span-2">
+            <span class="block text-[9px] text-bone/45 tracking-[0.2em] uppercase mb-1.5">Atmósfera Sonora (IG)</span>
+            <span class="text-sm text-amberMatch font-bold">Portiz Music · Dark Ambient</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. SELECCIÓN OFICIAL & FESTIVALES ==================== -->
+  <section id="festivales" class="relative py-20 sm:py-24 px-4 sm:px-8 lg:px-12 border-b border-bone/15">
+    <div class="max-w-6xl mx-auto text-center reveal">
+      <p class="font-mono text-[11px] uppercase tracking-[0.28em] text-crimson mb-8">
+        04 / Circuito de Festivales
+      </p>
+
+      <!-- Stark Festival Laurel Emblem -->
+      <div class="inline-flex flex-col items-center border border-bone/25 bg-black/55 px-8 sm:px-14 py-10 mb-10">
+        <div class="flex items-center gap-4 sm:gap-6 mb-4">
+          <svg class="w-8 h-16 sm:w-10 sm:h-20 text-bone/80" viewBox="0 0 40 80" fill="none">
+            <path d="M32 76 C12 62 6 38 22 6" stroke="currentColor" stroke-width="2"/>
+            <path d="M22 62 L10 58 M16 48 L4 44 M14 34 L4 28 M18 20 L10 12" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <div>
+            <div class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-crimsonHot leading-none">
+              CINE HORROR
+            </div>
+            <div class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-bone mt-1">
+              Mostra de Cinema
+            </div>
+            <div class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.26em] text-bone/75 mt-3 border-y border-bone/25 py-1">
+              Official Selection 2025
+            </div>
+          </div>
+          <svg class="w-8 h-16 sm:w-10 sm:h-20 text-bone/80 scale-x-[-1]" viewBox="0 0 40 80" fill="none">
+            <path d="M32 76 C12 62 6 38 22 6" stroke="currentColor" stroke-width="2"/>
+            <path d="M22 62 L10 58 M16 48 L4 44 M14 34 L4 28 M18 20 L10 12" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-bone/70">
+          Outubro 2025 · Bahia, Brasil · <a href="https://www.cinehorror.com.br" target="_blank" rel="noopener noreferrer" class="text-bone hover:text-crimsonHot underline">cinehorror.com.br</a>
+        </p>
+      </div>
+
+      <!-- Institutional Support Strip -->
+      <div class="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-bone/45 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        <span>PNAB Cultura BA</span>
+        <span class="text-crimson">/</span>
+        <span>Dimas</span>
+        <span class="text-crimson">/</span>
+        <span>Funceb</span>
+        <span class="text-crimson">/</span>
+        <span>Governo do Estado da Bahia</span>
+        <span class="text-crimson">/</span>
+        <span>Ministério da Cultura Brasil</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. SECUENCIA DE FOTOGRAMAS (CONTACT SHEET) ==================== -->
+  <section id="fotogramas" class="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-12 border-b border-bone/15 bg-[#080707]">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-crimson mb-2">
+            05 / Contact Sheet — Storyboard
+          </p>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
+            Secuencia de Fotogramas
+          </h2>
+        </div>
+        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50">
+          DESLIZA HORIZONTALMENTE →
+        </p>
+      </div>
+
+      <!-- Horizontal Filmstrip Scrubber -->
+      <div class="filmstrip-scroll flex gap-5 overflow-x-auto pb-6 snap-x snap-mandatory reveal">
+        <!-- FRAME 01A -->
+        <article class="snap-start flex-shrink-0 w-[300px] sm:w-[340px] border border-bone/25 bg-black group">
+          <div class="px-3 py-1.5 border-b border-bone/20 flex justify-between font-mono text-[9px] text-bone/60">
+            <span>FRAME 01A</span>
+            <span>35MM · EXT. DÍA</span>
+          </div>
+          <div class="relative aspect-[16/10] overflow-hidden" style="background: radial-gradient(circle at 30% 40%, #3a4647, #0d1011 72%);">
+            <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105 flex items-center justify-center">
+              <div class="w-16 h-16 border border-bone/30 flex items-center justify-center font-mono text-[10px] text-bone/60">PLAY</div>
+            </div>
+            <div class="absolute bottom-2 left-2 bg-black/75 px-2 py-0.5 font-mono text-[9px] text-bone/85">
+              Luz natural fría exterior
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display text-xl uppercase text-bone mb-1">1. La Cinta en la Calle</h3>
+            <p class="text-xs text-bone/60 leading-relaxed">Salvador camina escuchando los primeros fragmentos distorsionados de la psicofonía.</p>
+          </div>
+        </article>
+
+        <!-- FRAME 02A -->
+        <article class="snap-start flex-shrink-0 w-[300px] sm:w-[340px] border border-bone/25 bg-black group">
+          <div class="px-3 py-1.5 border-b border-bone/20 flex justify-between font-mono text-[9px] text-bone/60">
+            <span>FRAME 02A</span>
+            <span>35MM · EXT. TARDE</span>
+          </div>
+          <div class="relative aspect-[16/10] overflow-hidden" style="background: repeating-linear-gradient(90deg, transparent 0px, transparent 22px, rgba(7,6,6,0.85) 22px, rgba(7,6,6,0.85) 26px), linear-gradient(180deg, #4a7073 0%, #162224 100%);">
+            <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105"></div>
+            <div class="absolute bottom-2 left-2 bg-black/75 px-2 py-0.5 font-mono text-[9px] text-cyanWood">
+              Contraluz metálico / Reja
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display text-xl uppercase text-bone mb-1">2. La Reja de Los Moros</h3>
+            <p class="text-xs text-bone/60 leading-relaxed">Incrédulo, se detiene frente al terreno abandonado antes de cruzar el umbral.</p>
+          </div>
+        </article>
+
+        <!-- FRAME 03A -->
+        <article class="snap-start flex-shrink-0 w-[300px] sm:w-[340px] border border-bone/25 bg-black group">
+          <div class="px-3 py-1.5 border-b border-bone/20 flex justify-between font-mono text-[9px] text-bone/60">
+            <span>FRAME 03A</span>
+            <span>35MM · UMBRAL</span>
+          </div>
+          <div class="relative aspect-[16/10] overflow-hidden" style="background: linear-gradient(90deg, #4a7073 0%, #3a5b5e 44%, #070606 44%, #070606 56%, #4a7073 56%, #2c4648 100%);">
+            <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105"></div>
+            <div class="absolute bottom-2 left-2 bg-black/75 px-2 py-0.5 font-mono text-[9px] text-bone/85">
+              Madera celeste desgastada
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display text-xl uppercase text-bone mb-1">3. La Puerta Entreabierta</h3>
+            <p class="text-xs text-bone/60 leading-relaxed">La fachada de madera celeste permanece en silencio; nada parece fuera de lugar.</p>
+          </div>
+        </article>
+
+        <!-- FRAME 04A -->
+        <article class="snap-start flex-shrink-0 w-[300px] sm:w-[340px] border border-bone/25 bg-black group">
+          <div class="px-3 py-1.5 border-b border-bone/20 flex justify-between font-mono text-[9px] text-bone/60">
+            <span>FRAME 04A</span>
+            <span>35MM · INT. NOCHE</span>
+          </div>
+          <div class="relative aspect-[16/10] overflow-hidden" style="background: radial-gradient(circle at 52% 58%, #e69a3c 0%, rgba(230,154,60,0.35) 18%, #070606 58%);">
+            <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105"></div>
+            <div class="absolute bottom-2 left-2 bg-black/75 px-2 py-0.5 font-mono text-[9px] text-amberMatch">
+              Fósforo práctico / Tungsten
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display text-xl uppercase text-bone mb-1">4. El Fósforo en la Oscuridad</h3>
+            <p class="text-xs text-bone/60 leading-relaxed">Una llama breve revela el interior polvoriento mientras la grabación sigue avanzando.</p>
+          </div>
+        </article>
+
+        <!-- FRAME 05A -->
+        <article class="snap-start flex-shrink-0 w-[300px] sm:w-[340px] border border-bone/25 bg-black group">
+          <div class="px-3 py-1.5 border-b border-bone/20 flex justify-between font-mono text-[9px] text-crimsonHot">
+            <span>FRAME 05A</span>
+            <span>35MM · CLÍMAX</span>
+          </div>
+          <div class="relative aspect-[16/10] overflow-hidden" style="background: radial-gradient(circle at 50% 45%, #ff1e27 0%, #c4121a 32%, #070606 82%);">
+            <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105"></div>
+            <div class="absolute bottom-2 left-2 bg-black/75 px-2 py-0.5 font-mono text-[9px] text-crimsonHot">
+              Gel rojo carmesí / Clímax
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display text-xl uppercase text-bone mb-1">5. La Revelación Carmesí</h3>
+            <p class="text-xs text-bone/60 leading-relaxed">La habitación se tiñe de rojo. Salvador comprende finalmente que no está solo.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. BRUTALIST CREDITS ROLL FOOTER ==================== -->
+  <footer class="py-16 sm:py-20 px-4 sm:px-8 lg:px-12 bg-abyss">
+    <div class="max-w-7xl mx-auto flex flex-col items-center text-center">
+      <div class="font-display font-bold text-5xl sm:text-7xl uppercase tracking-tighter text-bone mb-4" style="text-shadow: -2px 0 0 rgba(255,30,39,0.5);">
+        PSICOFONIA
+      </div>
+      <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.24em] text-bone/55 mb-8">
+        Majo Einfalt · Cristian Grez Donoso · Nicolás de Terán
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 font-mono text-xs uppercase tracking-[0.2em] mb-12">
+        <a href="https://www.instagram.com/imaginariocol3ctivo/" target="_blank" rel="noopener noreferrer" class="px-6 py-3 border border-crimson bg-crimson/15 hover:bg-crimson text-bone transition-colors">
+          @imaginariocol3ctivo
+        </a>
+        <a href="https://www.cinehorror.com.br" target="_blank" rel="noopener noreferrer" class="px-6 py-3 border border-bone/25 hover:border-bone text-bone/80 hover:text-bone transition-colors">
+          cinehorror.com.br
+        </a>
+      </div>
+
+      <div class="w-full border-t border-bone/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/45">
+        <span>© Imaginario Colectivo / Panda Films</span>
+        <span>Santiago, Chile · 2022–2025</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT: WEB AUDIO SYNTH + 3D VHS + HUD ==================== -->
+  <script>
+    // 1. Live VHS Timecode HUD
+    let frame = 22, sec = 8, min = 23, hr = 0;
+    setInterval(() => {
+      frame = (frame + 1) % 24;
+      if (frame === 0) {
+        sec = (sec + 1) % 60;
+        if (sec === 0) min = (min + 1) % 60;
+      }
+      const pad = n => String(n).padStart(2, '0');
+      const el = document.getElementById('hud-timecode');
+      if (el) el.textContent = `SP ${pad(hr)}:${pad(min)}:${pad(sec)}:${pad(frame)}`;
+    }, 42);
+
+    // 2. Scroll Reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 3. Synopsis ES / EN Toggle
+    const synopsisCopy = {
+      es: '“Salvador escucha parte del contenido de una cinta de psicofonías; incrédulo, decide ir a la casa de Los Moros y entrar. No se observa nada extraño en el lugar, pero a medida que escucha y avanza se dará cuenta de que no está solo.”',
+      en: '“SALVADOR HEARS PART OF THE CONTENT OF A PSYCHOPHONY TAPE, INCREDULOUS DECIDES TO GO TO THE HOUSE OF LOS MOROS AND ENTER. NOTHING STRANGE IS OBSERVED AT THE SITE, BUT AS HE LISTENS AND ADVANCES HE WILL REALIZE THAT HE IS NOT ALONE.”'
+    };
+    function setSynopsisLang(lang) {
+      const textEl = document.getElementById('synopsis-text');
+      const btnEs = document.getElementById('lang-es');
+      const btnEn = document.getElementById('lang-en');
+      if (!textEl) return;
+      textEl.textContent = synopsisCopy[lang];
+      if (lang === 'es') {
+        btnEs.className = 'px-4 py-2 bg-crimson text-bone font-bold transition-colors';
+        btnEn.className = 'px-4 py-2 bg-transparent text-bone/65 hover:text-bone transition-colors';
+      } else {
+        btnEn.className = 'px-4 py-2 bg-crimson text-bone font-bold transition-colors';
+        btnEs.className = 'px-4 py-2 bg-transparent text-bone/65 hover:text-bone transition-colors';
+      }
+    }
+
+    // 4. Interactive 3D VHS Box
+    const vhsBox = document.getElementById('vhs-box');
+    const vhsStage = document.getElementById('vhs-stage');
+    let baseRotY = -18;
+    let baseRotX = 4;
+
+    function applyVHS(rx, ry) {
+      if (vhsBox) vhsBox.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }
+    applyVHS(baseRotX, baseRotY);
+
+    function rotateVHS(side) {
+      if (side === 'front') { baseRotY = -12; baseRotX = 3; }
+      if (side === 'spine') { baseRotY = 82; baseRotX = 0; }
+      if (side === 'back')  { baseRotY = 180; baseRotX = 2; }
+      applyVHS(baseRotX, baseRotY);
+    }
+
+    if (vhsStage) {
+      vhsStage.addEventListener('mousemove', (e) => {
+        const rect = vhsStage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        applyVHS(baseRotX + y * -16, baseRotY + x * 22);
+      });
+      vhsStage.addEventListener('mouseleave', () => applyVHS(baseRotX, baseRotY));
+    }
+
+    // 5. Web Audio API Dark Ambient & Psychophony Tape Synth + Live Visualizer
+    let audioCtx = null;
+    let analyser = null;
+    let masterGain = null;
+    let isPlaying = false;
+    let vizId = null;
+
+    function buildPsychophonyAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.001;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      // Low dark ambient drone (detuned saw + sine)
+      const osc1 = audioCtx.createOscillator();
+      osc1.type = 'sawtooth';
+      osc1.frequency.value = 46.25; // F#1 eerie low tone
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.value = 69.3; // C#2 fifth dissonance
+
+      const droneFilter = audioCtx.createBiquadFilter();
+      droneFilter.type = 'lowpass';
+      droneFilter.frequency.value = 180;
+
+      const droneGain = audioCtx.createGain();
+      droneGain.gain.value = 0.35;
+
+      osc1.connect(droneFilter);
+      osc2.connect(droneFilter);
+      droneFilter.connect(droneGain);
+      droneGain.connect(masterGain);
+
+      // Slow LFO modulating drone cutoff (breathing dark ambient)
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.value = 0.12;
+      lfoGain.gain.value = 95;
+      lfo.connect(lfoGain);
+      lfoGain.connect(droneFilter.frequency);
+
+      // VHS Tape Hiss / Static White Noise (bandpass)
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * (Math.random() > 0.996 ? 1.8 : 0.32);
+      }
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const hissFilter = audioCtx.createBiquadFilter();
+      hissFilter.type = 'bandpass';
+      hissFilter.frequency.value = 1450;
+      hissFilter.Q.value = 1.2;
+
+      const hissGain = audioCtx.createGain();
+      hissGain.gain.value = 0.16;
+
+      whiteNoise.connect(hissFilter);
+      hissFilter.connect(hissGain);
+      hissGain.connect(masterGain);
+
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      osc1.start();
+      osc2.start();
+      lfo.start();
+      whiteNoise.start();
+    }
+
+    function updateAudioUI(active) {
+      const label = document.getElementById('header-audio-label');
+      const dot = document.getElementById('header-audio-dot');
+      const deckStatus = document.getElementById('deck-status');
+      const heroBtn = document.getElementById('hero-play-btn');
+
+      if (active) {
+        if (label) label.textContent = 'AUDIO ON';
+        if (dot) dot.className = 'w-1.5 h-1.5 bg-crimsonHot rec-dot';
+        if (deckStatus) deckStatus.textContent = 'PLAYING ▸';
+        if (heroBtn) heroBtn.innerHTML = '<span>[ DETENER CINTA ]</span>';
+      } else {
+        if (label) label.textContent = 'AUDIO OFF';
+        if (dot) dot.className = 'w-1.5 h-1.5 bg-bone/50';
+        if (deckStatus) deckStatus.textContent = 'STANDBY';
+        if (heroBtn) heroBtn.innerHTML = '<span>[ REPRODUCIR CINTA ]</span>';
+      }
+    }
+
+    function togglePsychophonyAudio() {
+      try {
+        if (!audioCtx) buildPsychophonyAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        isPlaying = !isPlaying;
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(isPlaying ? 0.55 : 0.0001, now, 0.25);
+        updateAudioUI(isPlaying);
+      } catch (e) {
+        console.warn('Web Audio API no disponible:', e);
+      }
+    }
+
+    function playAndScrollToTape() {
+      if (!isPlaying) togglePsychophonyAudio();
+      const target = document.getElementById('cinta');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Live Canvas Waveform Visualizer
+    const vizCanvas = document.getElementById('audio-visualizer');
+    function drawVisualizer() {
+      vizId = requestAnimationFrame(drawVisualizer);
+      if (!vizCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = vizCanvas.clientWidth;
+      const h = vizCanvas.clientHeight;
+      if (vizCanvas.width !== w * dpr || vizCanvas.height !== h * dpr) {
+        vizCanvas.width = w * dpr;
+        vizCanvas.height = h * dpr;
+      }
+      const ctx = vizCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = isPlaying ? '#ff1e27' : 'rgba(236,230,220,0.35)';
+      ctx.lineWidth = isPlaying ? 1.6 : 1;
+      ctx.beginPath();
+
+      if (analyser && isPlaying) {
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        analyser.getByteTimeDomainData(dataArray);
+        const sliceWidth = w / bufferLength;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const v = dataArray[i] / 128.0;
+          const y = (v * h) / 2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceWidth;
+        }
+      } else {
+        // Subtle idle static line
+        const t = Date.now() * 0.002;
+        for (let x = 0; x < w; x += 4) {
+          const y = h / 2 + Math.sin(x * 0.08 + t) * 1.5;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+    }
+    window.addEventListener('load', drawVisualizer);
+  </script>
+</body>
+</html>

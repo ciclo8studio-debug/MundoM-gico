@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JUSTICIA DIVINA | Imaginario Colectivo</title>
+  <meta name="description" content="Largometraje, comedia negra futbolera y conspirativa. De hinchas para hinchas. En desarrollo por Imaginario Colectivo (@imaginariocol3ctivo)." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Oswald (títulos impactantes), Inter (cuerpo), Courier Prime (archivos/expediente) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#060606',
+            crimson: '#B31B1B',
+            crimsonDark: '#6E0E0E',
+            gold: '#D4B982',
+            goldDim: '#8F7A52',
+            paper: '#EAE0C8',
+            paperDark: '#D5C7A5',
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Courier Prime', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #060606;
+      --accent-crimson: #B31B1B;
+      --accent-gold: #D4B982;
+      --paper: #EAE0C8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg-obsidian);
+      color: #F3EFE6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Textura sutil de grano cinematográfico 35mm */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.045;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.4) 0.5px, transparent 0.5px),
+        radial-gradient(rgba(212,185,130,0.35) 0.5px, transparent 0.5px);
+      background-size: 3px 3px, 5px 5px;
+      background-position: 0 0, 2px 2px;
+      mix-blend-mode: screen;
+    }
+
+    /* Canvas 3D del Hero */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Viñeta cinematográfica */
+    .hero-vignette {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(179, 27, 27, 0.14) 0%, rgba(6, 6, 6, 0.72) 55%, rgba(6, 6, 6, 0.98) 100%),
+        linear-gradient(to bottom, rgba(6,6,6,0.65) 0%, rgba(6,6,6,0.15) 35%, rgba(6,6,6,0.95) 100%);
+    }
+
+    /* Efecto de profundidad en capas para el título principal */
+    .title-3d-wrap {
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    }
+
+    .title-layer-gold {
+      color: #D4B982;
+      text-shadow:
+        0 2px 0 rgba(70, 52, 24, 0.9),
+        0 12px 35px rgba(0, 0, 0, 0.85),
+        0 0 40px rgba(212, 185, 130, 0.18);
+      transform: translateZ(45px);
+      transition: transform 0.15s ease-out;
+    }
+
+    .title-layer-red {
+      color: #B31B1B;
+      text-shadow:
+        0 3px 0 rgba(74, 8, 8, 0.95),
+        0 16px 45px rgba(0, 0, 0, 0.9),
+        0 0 48px rgba(179, 27, 27, 0.35);
+      transform: translateZ(65px);
+      transition: transform 0.15s ease-out;
+    }
+
+    /* Tarjetas con perspectiva y Tilt 3D */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.18s ease-out, box-shadow 0.3s ease;
+    }
+
+    .tilt-card-inner {
+      transform: translateZ(26px);
+    }
+
+    /* Papel periódico vintage para "La Tercera - ¡Mafiosos!" */
+    .vintage-newspaper {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.06) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 100, 65, 0.04) 0px,
+          rgba(120, 100, 65, 0.04) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        #EAE0C8;
+      color: #1A1712;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(212, 185, 130, 0.25),
+        inset 0 0 45px rgba(110, 88, 52, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Pliegues verticales del diario vintage */
+    .newspaper-fold-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to right, rgba(255,255,255,0.55), rgba(80,65,40,0.28), transparent);
+      pointer-events: none;
+    }
+
+    .newspaper-fold-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(80,65,40,0.25), transparent);
+      pointer-events: none;
+    }
+
+    /* Sello rojo estilo expediente */
+    .classified-stamp {
+      border: 2px solid #B31B1B;
+      color: #B31B1B;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      transform: rotate(-7deg);
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(179,27,27,0.35);
+    }
+
+    /* Animaciones de entrada con perspectiva 3D al hacer scroll */
+    .reveal-3d {
+      opacity: 0;
+      transform: perspective(1000px) translateY(38px) rotateX(8deg);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-3d.is-visible {
+      opacity: 1;
+      transform: perspective(1000px) translateY(0) rotateX(0deg);
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060606;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a2f1d;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B31B1B;
+    }
+
+    /* Modal animado */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-[#F3EFE6] antialiased selection:bg-crimson selection:text-white">
+  <!-- Grano de película 35mm -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Navbar fija minimalista y translúcida -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-obsidian/45 backdrop-blur-md border-b border-gold/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand / Logo -->
+      <a href="#inicio" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg bg-black border border-gold/40 flex items-center justify-center shadow-lg group-hover:border-crimson transition-colors">
+          <span class="font-display font-bold text-sm leading-none tracking-tight">
+            <span class="text-gold">J</span><span class="text-crimson">D</span>
+          </span>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display font-bold tracking-wider text-base sm:text-lg text-gold">JUSTICIA</span>
+          <span class="font-display font-bold tracking-wider text-base sm:text-lg text-crimson ml-1">DIVINA</span>
+          <p class="font-mono text-[10px] text-white/50 tracking-widest uppercase -mt-0.5">@imaginariocol3ctivo</p>
+        </div>
+      </a>
+
+      <!-- Links de escritorio -->
+      <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-mono uppercase tracking-[0.18em] text-white/75">
+        <a href="#inicio" class="hover:text-gold transition-colors">Inicio</a>
+        <a href="#la-peli" class="hover:text-gold transition-colors">La PELI</a>
+        <a href="#robo" class="hover:text-gold transition-colors">ROBO?</a>
+        <a href="#caja-archivos" class="hover:text-gold transition-colors">Caja Archivos</a>
+        <a href="#screenshot" class="hover:text-gold transition-colors">Screenshot</a>
+        <a href="#contacto" class="px-4 py-2 rounded-full border border-crimson/70 bg-crimson/15 text-white hover:bg-crimson transition-all">Contacto</a>
+      </nav>
+
+      <!-- Botón menú móvil -->
+      <button id="mobile-menu-btn" aria-label="Abrir menú" class="md:hidden p-2.5 rounded-lg border border-gold/25 text-gold hover:bg-gold/10 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menú móvil desplegable -->
+    <div id="mobile-menu" class="hidden md:hidden bg-obsidian/95 backdrop-blur-xl border-b border-gold/20 px-6 py-5 space-y-4 font-mono text-xs uppercase tracking-[0.2em]">
+      <a href="#inicio" class="block text-white/80 hover:text-gold mobile-link">Inicio</a>
+      <a href="#la-peli" class="block text-white/80 hover:text-gold mobile-link">La PELI</a>
+      <a href="#robo" class="block text-white/80 hover:text-gold mobile-link">ROBO?</a>
+      <a href="#caja-archivos" class="block text-white/80 hover:text-gold mobile-link">Caja Archivos</a>
+      <a href="#screenshot" class="block text-white/80 hover:text-gold mobile-link">Screenshot</a>
+      <a href="#contacto" class="block text-crimson font-bold mobile-link">Contacto</a>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION 100vh con Escena 3D Three.js ==================== -->
+  <section id="inicio" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <!-- Canvas WebGL Three.js -->
+    <canvas id="hero-canvas"></canvas>
+    <!-- Viñeta y contraste -->
+    <div class="hero-vignette absolute inset-0 z-[2] pointer-events-none"></div>
+
+    <!-- Contenido principal del Hero -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
+      <!-- Badge superior -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-gold/30 bg-black/55 backdrop-blur-md mb-6 sm:mb-8">
+        <span class="w-2 h-2 rounded-full bg-crimson animate-pulse"></span>
+        <span class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-gold">
+          En Desarrollo · Imaginario Colectivo
+        </span>
+      </div>
+
+      <!-- Título 3D con efecto de profundidad al mover el cursor -->
+      <div id="hero-title-wrap" class="title-3d-wrap select-none mb-5 sm:mb-7">
+        <h1 class="font-display font-bold uppercase leading-[0.86] tracking-[-0.02em]">
+          <span id="title-justicia" class="block title-layer-gold text-[18vw] sm:text-[13vw] md:text-[112px] lg:text-[138px]">
+            JUSTICIA
+          </span>
+          <span id="title-divina" class="block title-layer-red text-[20vw] sm:text-[14.5vw] md:text-[128px] lg:text-[156px] -mt-1 sm:-mt-2">
+            DIVINA
+          </span>
+        </h1>
+      </div>
+
+      <!-- Subtítulo género y lema -->
+      <p class="font-mono text-[11px] sm:text-sm uppercase tracking-[0.24em] text-white/80 max-w-2xl mb-3">
+        Largometraje <span class="text-crimson mx-1.5">·</span> Comedia Negra <span class="text-crimson mx-1.5">·</span> Futbolero <span class="text-crimson mx-1.5">·</span> Conspirativo
+      </p>
+      <p class="font-display text-lg sm:text-2xl tracking-[0.2em] uppercase text-gold mb-8 sm:mb-10">
+        “De hinchas para hinchas”
+      </p>
+
+      <!-- Botones CTA principales -->
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full max-w-xl">
+        <a href="#caja-archivos" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-crimson hover:bg-[#cc2121] text-white font-display font-semibold uppercase tracking-[0.14em] text-sm shadow-[0_10px_30px_rgba(179,27,27,0.45)] transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          </svg>
+          Explorar Expediente
+        </a>
+        <a href="https://www.instagram.com/justiciad1vina/" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-lg border border-gold/45 bg-black/55 backdrop-blur-md hover:border-gold hover:bg-gold/10 text-gold font-display font-semibold uppercase tracking-[0.14em] text-sm transition-all hover:-translate-y-0.5">
+          Seguir en Instagram
+        </a>
+        <a href="https://web.facebook.com/justiciadivinapelicula/" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-lg border border-white/20 bg-black/45 backdrop-blur-md hover:border-white/50 text-white/85 font-display font-semibold uppercase tracking-[0.14em] text-sm transition-all hover:-translate-y-0.5">
+          Ver en Facebook
+        </a>
+      </div>
+    </div>
+
+    <!-- Indicador de scroll -->
+    <a href="#comunidad" aria-label="Bajar a la ficha" class="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-white/50 hover:text-gold transition-colors">
+      <span class="font-mono text-[10px] uppercase tracking-[0.26em]">Scroll</span>
+      <span class="w-px h-8 bg-gradient-to-b from-gold to-transparent animate-pulse"></span>
+    </a>
+  </section>
+
+  <!-- ==================== BARRA DE ESTADÍSTICAS DE COMUNIDAD ==================== -->
+  <section id="comunidad" class="relative z-10 border-y border-gold/15 bg-[#0A0A0A]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 items-center">
+        <div class="col-span-2 lg:col-span-1 text-center lg:text-left">
+          <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-crimson mb-1">Comunidad Oficial</p>
+          <p class="font-display text-xl sm:text-2xl uppercase tracking-wider text-gold">@justiciad1vina</p>
+          <p class="text-xs text-white/55 mt-0.5">Producido por @imaginariocol3ctivo</p>
+        </div>
+
+        <div class="text-center border-l border-gold/15 pl-4">
+          <div class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white counter" data-target="33">0</div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold/80 mt-1">Publicaciones</p>
+        </div>
+
+        <div class="text-center border-l border-gold/15 pl-4">
+          <div class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white counter" data-target="657">0</div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold/80 mt-1">Seguidores</p>
+        </div>
+
+        <div class="text-center col-span-2 lg:col-span-1 border-t lg:border-t-0 lg:border-l border-gold/15 pt-4 lg:pt-0 lg:pl-4">
+          <div class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white counter" data-target="797">0</div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold/80 mt-1">Seguidos</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 1: La PELI ==================== -->
+  <section id="la-peli" class="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <!-- Texto / Ficha del proyecto -->
+      <div class="lg:col-span-6 reveal-3d">
+        <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-crimson mb-3">
+          <span class="w-8 h-px bg-crimson"></span> Destacado 03 · La PELI
+        </div>
+        <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-[0.95] text-gold mb-6">
+          Comedia negra,<br />
+          <span class="text-white">cancha y conspiración.</span>
+        </h2>
+        <p class="text-white/75 text-base sm:text-lg leading-relaxed mb-6">
+          <strong class="text-white">JUSTICIA DIVINA</strong> es un largometraje en desarrollo producido por <strong class="text-gold">Imaginario Colectivo</strong> (@imaginariocol3ctivo) que se sumerge en el lado más oscuro, absurdo y apasionado del fútbol sudamericano.
+        </p>
+        <p class="text-white/65 text-sm sm:text-base leading-relaxed mb-8">
+          Con el espíritu intacto de su consigna <span class="text-gold italic">“De hinchas para hinchas”</span>, la película mezcla humor ácido, archivo de época y paranoia ochentera para revisar una herida que todavía divide a la tribuna.
+        </p>
+
+        <!-- Ficha técnica estilo dossier -->
+        <div class="grid sm:grid-cols-2 gap-4 font-mono text-xs">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-gold/20">
+            <span class="text-white/45 block uppercase tracking-widest mb-1">Formato / Género</span>
+            <span class="text-white font-bold">Largometraje · Comedia Negra</span>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-gold/20">
+            <span class="text-white/45 block uppercase tracking-widest mb-1">Estado Actual</span>
+            <span class="text-crimson font-bold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-crimson"></span> En Desarrollo
+            </span>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-gold/20">
+            <span class="text-white/45 block uppercase tracking-widest mb-1">Casa Productora</span>
+            <span class="text-gold font-bold">Imaginario Colectivo</span>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-gold/20">
+            <span class="text-white/45 block uppercase tracking-widest mb-1">Universo</span>
+            <span class="text-white font-bold">Futbolero · Conspirativo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta visual 3D Tilt -->
+      <div class="lg:col-span-6 reveal-3d">
+        <div class="tilt-card relative rounded-2xl p-1 bg-gradient-to-br from-gold/40 via-crimson/30 to-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.85)]">
+          <div class="relative rounded-[14px] overflow-hidden bg-[#0D0B09] aspect-[4/3] sm:aspect-[16/11] flex flex-col justify-between p-6 sm:p-8">
+            <!-- Iluminación de bengala roja de fondo -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(179,27,27,0.45),transparent_55%),radial-gradient(circle_at_20%_80%,rgba(212,185,130,0.18),transparent_50%)]"></div>
+
+            <!-- Arte gráfico SVG cinematográfico minimalista -->
+            <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="300" cy="200" r="140" stroke="#D4B982" stroke-width="1" stroke-dasharray="6 6"/>
+              <circle cx="300" cy="200" r="90" stroke="#B31B1B" stroke-width="1.5"/>
+              <line x1="0" y1="200" x2="600" y2="200" stroke="#D4B982" stroke-width="0.7"/>
+              <line x1="300" y1="0" x2="300" y2="400" stroke="#D4B982" stroke-width="0.7"/>
+              <rect x="40" y="40" width="520" height="320" stroke="#D4B982" stroke-width="0.6" stroke-opacity="0.5"/>
+            </svg>
+
+            <div class="tilt-card-inner relative z-10 flex items-center justify-between">
+              <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-gold/90">Proyecto · 1989—2026</span>
+              <span class="classified-stamp px-3 py-1 text-[10px] rounded-sm bg-black/50">En Desarrollo</span>
+            </div>
+
+            <div class="tilt-card-inner relative z-10">
+              <p class="font-mono text-xs uppercase tracking-[0.22em] text-crimson mb-2">Expediente cinematográfico</p>
+              <h3 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight leading-none">
+                <span class="text-gold">JUSTICIA</span> <span class="text-crimson">DIVINA</span>
+              </h3>
+              <p class="text-sm text-white/70 mt-3 max-w-md">
+                Una película hecha con humo de bengala, memoria de estadio y humor negro sobre la verdad oficial y el mito popular.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 2: ROBO? + Diario 3D "La Tercera · ¡Mafiosos!" ==================== -->
+  <section id="robo" class="relative py-20 sm:py-28 bg-gradient-to-b from-[#060606] via-[#0D0808] to-[#060606] border-y border-crimson/20 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        <!-- Recorte de diario vintage 3D interactivo -->
+        <div class="lg:col-span-6 order-2 lg:order-1 reveal-3d">
+          <div class="perspective-[1200px]">
+            <button id="open-newspaper-btn" type="button" aria-label="Inspeccionar portada de La Tercera" class="w-full text-left group focus:outline-none">
+              <div class="tilt-card vintage-newspaper rounded-lg p-5 sm:p-7 cursor-zoom-in transition-all duration-300 group-hover:shadow-[0_35px_90px_rgba(179,27,27,0.28)]">
+                <!-- Pliegues del papel periódico -->
+                <div class="newspaper-fold-v" style="left: 33%;"></div>
+                <div class="newspaper-fold-v" style="left: 66%;"></div>
+                <div class="newspaper-fold-h" style="top: 52%;"></div>
+
+                <!-- Cabecera de La Tercera -->
+                <div class="flex items-center justify-between border-b-2 border-[#1A1712] pb-2 mb-3">
+                  <div class="font-mono text-[9px] sm:text-[10px] leading-tight text-[#2B251B]">
+                    <span class="font-bold">$100</span> I y II Región $120<br />
+                    XI y XII Región $140
+                  </div>
+                  <div class="text-center">
+                    <span class="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[#0E5E9C] leading-none block">
+                      LA TERCERA
+                    </span>
+                    <span class="font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.22em] text-[#1A1712] block -mt-0.5">
+                      El diario de mayor venta en Chile
+                    </span>
+                  </div>
+                  <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-full border-2 border-[#0E5E9C] flex flex-col items-center justify-center text-[#0E5E9C] leading-none flex-shrink-0">
+                    <span class="font-display font-bold text-sm sm:text-lg">3ra</span>
+                    <span class="text-[7px] uppercase font-bold">de la hora</span>
+                  </div>
+                </div>
+
+                <!-- Fecha real del recorte -->
+                <div class="flex justify-between items-center font-mono text-[9px] sm:text-[10px] text-[#3A3224] mb-2">
+                  <span>N° 14.350 · AÑO XL</span>
+                  <span class="font-bold uppercase">Lunes 4 de septiembre de 1989</span>
+                </div>
+
+                <!-- Titular rojo ¡Mafiosos! -->
+                <div class="border-y-4 border-[#1A1712] py-2 sm:py-3 my-2 text-center bg-[#EFE6D2]/60">
+                  <h3 class="font-display font-bold text-[#B31B1B] text-6xl sm:text-7xl lg:text-[84px] leading-none tracking-tight">
+                    ¡Mafiosos!
+                  </h3>
+                </div>
+
+                <!-- Bajada histórica del incidente -->
+                <div class="pt-2 space-y-1.5 font-serif text-xs sm:text-sm leading-snug text-[#1A1712]">
+                  <p class="font-bold">
+                    La supuesta agresión a Roberto Rojas conmocionó al país y encendió la sospecha sobre el partido en Brasil.
+                  </p>
+                  <p class="text-[#2C261C] text-[11px] sm:text-xs">
+                    “¿Qué dice ahora la FIFA? ¿Castigará al Estadio Maracaná y a sus hinchas?” — El episodio que dio origen al mito y la conspiración.
+                  </p>
+                </div>
+
+                <!-- Sello y acción de zoom -->
+                <div class="mt-4 pt-3 border-t border-[#1A1712]/25 flex items-center justify-between">
+                  <span class="classified-stamp text-[9px] px-2.5 py-0.5">Archivo 04·09·1989</span>
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-[#1A1712]/80 flex items-center gap-1.5 group-hover:text-[#B31B1B] transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zM11 8v6M8 11h6" />
+                    </svg>
+                    Inspeccionar recorte
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Narrativa de la sección ROBO? -->
+        <div class="lg:col-span-6 order-1 lg:order-2 reveal-3d">
+          <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-crimson mb-3">
+            <span class="w-8 h-px bg-crimson"></span> Destacado 01 · ROBO?
+          </div>
+          <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-[0.95] text-white mb-6">
+            El Maracaná,<br />
+            <span class="text-crimson">el humo y la duda.</span>
+          </h2>
+          <p class="text-white/75 text-base sm:text-lg leading-relaxed mb-5">
+            Septiembre de 1989. El Estadio Maracaná arde bajo el ruido ensordecedor de la torcida. Una bengala cae en el área y el arquero chileno <strong class="text-gold">Roberto Rojas</strong> queda tendido en el césped. Al día siguiente, las portadas gritan <span class="text-crimson font-semibold">“¡Mafiosos!”</span> y el país entero se pregunta:
+          </p>
+          <blockquote class="border-l-2 border-gold pl-5 py-1 my-6 font-display text-2xl sm:text-3xl text-gold uppercase tracking-wide">
+            “¿Castigará la FIFA al Estadio Maracaná?”
+          </blockquote>
+          <p class="text-white/65 text-sm sm:text-base leading-relaxed mb-8">
+            <strong class="text-white">JUSTICIA DIVINA</strong> toma ese hito del imaginario futbolero como punto de partida para explorar teorías, silencios, verdades incómodas y la eterna frontera entre la épica y la farsa.
+          </p>
+          <button type="button" onclick="openNewspaperModal()" class="px-6 py-3 rounded-lg border border-gold/50 bg-gold/10 hover:bg-gold hover:text-black text-gold font-display uppercase tracking-[0.14em] text-sm font-semibold transition-all">
+            Hacer zoom al diario 1989
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 3: CAJA ARCHIVOS (Expediente Interactivo) ==================== -->
+  <section id="caja-archivos" class="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-14 reveal-3d">
+      <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-crimson mb-3">
+        <span class="w-8 h-px bg-crimson"></span> Destacado 02 · Caja Archivos <span class="w-8 h-px bg-crimson"></span>
+      </div>
+      <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-gold mb-4">
+        Expedientes Desclasificados
+      </h2>
+      <p class="text-white/70 text-sm sm:text-base">
+        Haz clic en cualquiera de las carpetas para abrir el registro, leer las notas de investigación y explorar el archivo de prensa del proyecto.
+      </p>
+    </div>
+
+    <!-- Grid de carpetas 3D -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal-3d">
+      <!-- Archivo 01 -->
+      <button type="button" onclick="openArchiveModal(0)" class="tilt-card text-left group rounded-xl bg-[#110F0C] border border-gold/25 hover:border-crimson p-5 flex flex-col justify-between min-h-[240px] relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-crimson/10 rounded-full blur-2xl group-hover:bg-crimson/25 transition-all"></div>
+        <div class="tilt-card-inner">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-gold/80">EXP-01</span>
+            <span class="classified-stamp text-[8px] px-2 py-0.5">Abierto</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase text-white group-hover:text-gold transition-colors mb-2">
+            La Portada del Escándalo
+          </h3>
+          <p class="text-xs text-white/60 leading-relaxed">
+            Análisis del titular rojo “¡Mafiosos!” publicado el lunes 4 de septiembre de 1989 en La Tercera.
+          </p>
+        </div>
+        <div class="tilt-card-inner pt-4 mt-4 border-t border-white/10 font-mono text-[10px] uppercase tracking-widest text-crimson flex items-center justify-between">
+          <span>Abrir expediente</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- Archivo 02 -->
+      <button type="button" onclick="openArchiveModal(1)" class="tilt-card text-left group rounded-xl bg-[#110F0C] border border-gold/25 hover:border-crimson p-5 flex flex-col justify-between min-h-[240px] relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-gold/10 rounded-full blur-2xl group-hover:bg-gold/20 transition-all"></div>
+        <div class="tilt-card-inner">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-gold/80">EXP-02</span>
+            <span class="classified-stamp text-[8px] px-2 py-0.5">Revisado</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase text-white group-hover:text-gold transition-colors mb-2">
+            Maracaná 1989
+          </h3>
+          <p class="text-xs text-white/60 leading-relaxed">
+            La bengala, la sangre en la cancha y la pregunta que dividió al fútbol continental.
+          </p>
+        </div>
+        <div class="tilt-card-inner pt-4 mt-4 border-t border-white/10 font-mono text-[10px] uppercase tracking-widest text-crimson flex items-center justify-between">
+          <span>Abrir expediente</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- Archivo 03 -->
+      <button type="button" onclick="openArchiveModal(2)" class="tilt-card text-left group rounded-xl bg-[#110F0C] border border-gold/25 hover:border-crimson p-5 flex flex-col justify-between min-h-[240px] relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-crimson/10 rounded-full blur-2xl group-hover:bg-crimson/25 transition-all"></div>
+        <div class="tilt-card-inner">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-gold/80">EXP-03</span>
+            <span class="classified-stamp text-[8px] px-2 py-0.5">En curso</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase text-white group-hover:text-gold transition-colors mb-2">
+            El Tono de la Película
+          </h3>
+          <p class="text-xs text-white/60 leading-relaxed">
+            Cómo conviven la comedia negra, el thriller conspirativo y la pasión real del hincha.
+          </p>
+        </div>
+        <div class="tilt-card-inner pt-4 mt-4 border-t border-white/10 font-mono text-[10px] uppercase tracking-widest text-crimson flex items-center justify-between">
+          <span>Abrir expediente</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- Archivo 04 -->
+      <button type="button" onclick="openArchiveModal(3)" class="tilt-card text-left group rounded-xl bg-[#110F0C] border border-gold/25 hover:border-crimson p-5 flex flex-col justify-between min-h-[240px] relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-gold/10 rounded-full blur-2xl group-hover:bg-gold/20 transition-all"></div>
+        <div class="tilt-card-inner">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-gold/80">EXP-04</span>
+            <span class="classified-stamp text-[8px] px-2 py-0.5">Oficial</span>
+          </div>
+          <h3 class="font-display text-2xl uppercase text-white group-hover:text-gold transition-colors mb-2">
+            Imaginario Colectivo
+          </h3>
+          <p class="text-xs text-white/60 leading-relaxed">
+            Notas de la casa productora (@imaginariocol3ctivo) y estado actual de desarrollo.
+          </p>
+        </div>
+        <div class="tilt-card-inner pt-4 mt-4 border-t border-white/10 font-mono text-[10px] uppercase tracking-widest text-crimson flex items-center justify-between">
+          <span>Abrir expediente</span>
+          <span>→</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 4: SCREENSHOT (Galería 3D Parallax / Tilt) ==================== -->
+  <section id="screenshot" class="relative py-20 sm:py-28 bg-[#090909] border-t border-gold/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal-3d">
+        <div>
+          <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-crimson mb-3">
+            <span class="w-8 h-px bg-crimson"></span> Destacado 04 · Screenshot
+          </div>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white">
+            Fotogramas & <span class="text-gold">Atmósfera Visual</span>
+          </h2>
+        </div>
+        <p class="font-mono text-xs text-white/55 uppercase tracking-[0.18em]">
+          Estética 35mm · Fines de los 80 · Cine negro deportivo
+        </p>
+      </div>
+
+      <!-- Grid de stills cinematográficos con efecto Tilt 3D -->
+      <div class="grid md:grid-cols-3 gap-6 reveal-3d">
+        <!-- Still 01 -->
+        <div class="tilt-card rounded-xl overflow-hidden border border-gold/20 bg-[#0D0A09] aspect-[16/10] relative group">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(179,27,27,0.55),rgba(6,6,6,0.95)_70%)]"></div>
+          <div class="absolute inset-0 flex flex-col justify-between p-5">
+            <div class="flex justify-between items-center font-mono text-[10px] text-white/55">
+              <span>STILL 01 / 03</span>
+              <span class="text-gold">00:14:22</span>
+            </div>
+            <div class="tilt-card-inner">
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-crimson mb-1">Escena exterior · Noche</p>
+              <h3 class="font-display text-2xl uppercase text-white">La Bengala en el Área</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Still 02 -->
+        <div class="tilt-card rounded-xl overflow-hidden border border-gold/20 bg-[#0D0A09] aspect-[16/10] relative group">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(212,185,130,0.38),rgba(6,6,6,0.96)_72%)]"></div>
+          <div class="absolute inset-0 flex flex-col justify-between p-5">
+            <div class="flex justify-between items-center font-mono text-[10px] text-white/55">
+              <span>STILL 02 / 03</span>
+              <span class="text-gold">00:38:09</span>
+            </div>
+            <div class="tilt-card-inner">
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-gold mb-1">Interior · Tribunal</p>
+              <h3 class="font-display text-2xl uppercase text-white">El Juicio y la Sospecha</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Still 03 -->
+        <div class="tilt-card rounded-xl overflow-hidden border border-gold/20 bg-[#0D0A09] aspect-[16/10] relative group">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_75%,rgba(179,27,27,0.42),rgba(212,185,130,0.12)_45%,rgba(6,6,6,0.97)_78%)]"></div>
+          <div class="absolute inset-0 flex flex-col justify-between p-5">
+            <div class="flex justify-between items-center font-mono text-[10px] text-white/55">
+              <span>STILL 03 / 03</span>
+              <span class="text-gold">01:02:47</span>
+            </div>
+            <div class="tilt-card-inner">
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-crimson mb-1">Archivo · Redacción</p>
+              <h3 class="font-display text-2xl uppercase text-white">La Mañana Después</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 5: CONTACTO & FOOTER ==================== -->
+  <footer id="contacto" class="relative pt-20 pb-12 px-4 sm:px-6 lg:px-8 border-t border-crimson/25 bg-obsidian">
+    <div class="max-w-7xl mx-auto">
+      <div class="rounded-2xl border border-gold/25 bg-gradient-to-br from-[#120D0A] via-[#0B0908] to-[#140707] p-8 sm:p-12 text-center mb-14 reveal-3d">
+        <p class="font-mono text-xs uppercase tracking-[0.25em] text-crimson mb-3">Seguimiento del Proyecto</p>
+        <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight mb-4">
+          <span class="text-gold">Únete a la</span> <span class="text-white">Tribuna</span>
+        </h2>
+        <p class="text-white/70 max-w-2xl mx-auto text-sm sm:text-base mb-8">
+          Sigue cada avance de <strong class="text-white">JUSTICIA DIVINA</strong> en desarrollo a través de los canales oficiales de la película y su casa productora.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a href="https://www.instagram.com/justiciad1vina/" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-lg bg-crimson hover:bg-[#c82020] text-white font-display uppercase tracking-[0.14em] text-sm font-semibold transition-all">
+            Instagram @justiciad1vina
+          </a>
+          <a href="https://www.instagram.com/imaginariocol3ctivo/" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-lg border border-gold/50 text-gold hover:bg-gold hover:text-black font-display uppercase tracking-[0.14em] text-sm font-semibold transition-all">
+            @imaginariocol3ctivo
+          </a>
+          <a href="https://web.facebook.com/justiciadivinapelicula/" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-lg border border-white/25 text-white/85 hover:border-white/60 font-display uppercase tracking-[0.14em] text-sm font-semibold transition-all">
+            Facebook Oficial
+          </a>
+        </div>
+      </div>
+
+      <!-- Créditos finales -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-white/45 border-t border-white/10 pt-8">
+        <div>
+          <span class="text-gold font-bold">JUSTICIA DIVINA</span> · Largometraje en desarrollo · “De hinchas para hinchas”
+        </div>
+        <div>
+          Una producción de <a href="https://www.instagram.com/imaginariocol3ctivo/" target="_blank" rel="noopener noreferrer" class="text-gold hover:text-crimson transition-colors">Imaginario Colectivo (@imaginariocol3ctivo)</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: INSPECCIÓN DEL DIARIO LA TERCERA ==================== -->
+  <div id="newspaper-modal" class="modal-backdrop fixed inset-0 z-[70] bg-black/88 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative w-full max-w-2xl">
+      <button type="button" onclick="closeNewspaperModal()" aria-label="Cerrar inspección" class="absolute -top-12 right-0 text-white/80 hover:text-gold font-mono text-xs uppercase tracking-widest flex items-center gap-2">
+        Cerrar [ESC] ✕
+      </button>
+      <div class="vintage-newspaper rounded-lg p-6 sm:p-10 shadow-2xl">
+        <div class="flex items-center justify-between border-b-2 border-[#1A1712] pb-3 mb-4">
+          <span class="font-mono text-xs text-[#2B251B]">N° 14.350 · AÑO XL</span>
+          <span class="font-display font-bold text-4xl sm:text-6xl text-[#0E5E9C] leading-none">LA TERCERA</span>
+          <span class="font-mono text-xs font-bold text-[#1A1712]">04·09·1989</span>
+        </div>
+        <div class="border-y-4 border-[#1A1712] py-4 my-3 text-center">
+          <h3 class="font-display font-bold text-[#B31B1B] text-6xl sm:text-8xl leading-none tracking-tight">
+            ¡Mafiosos!
+          </h3>
+        </div>
+        <p class="font-serif text-base sm:text-lg text-[#1A1712] font-bold leading-snug mb-2">
+          “La supuesta agresión a Roberto Rojas pudo dejarlo ciego. ¿Qué dice ahora la FIFA? ¿Castigará al Estadio Maracaná y a sus hinchas?”
+        </p>
+        <p class="font-mono text-xs text-[#3A3224] mt-4">
+          Pieza clave del imaginario de <strong>JUSTICIA DIVINA</strong> (Imaginario Colectivo). Recreación de portada vintage del lunes 4 de septiembre de 1989.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CAJA ARCHIVOS ==================== -->
+  <div id="archive-modal" class="modal-backdrop fixed inset-0 z-[70] bg-black/88 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative w-full max-w-xl rounded-xl border border-gold/40 bg-[#120F0B] p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <span id="archive-modal-code" class="font-mono text-xs uppercase tracking-widest text-crimson font-bold">EXP-01</span>
+        <button type="button" onclick="closeArchiveModal()" class="text-white/70 hover:text-gold font-mono text-xs uppercase tracking-widest">
+          Cerrar ✕
+        </button>
+      </div>
+      <h3 id="archive-modal-title" class="font-display text-3xl sm:text-4xl uppercase text-gold mb-4"></h3>
+      <p id="archive-modal-body" class="text-white/80 text-sm sm:text-base leading-relaxed mb-6"></p>
+      <div class="border-t border-gold/20 pt-4 flex items-center justify-between font-mono text-[11px] text-white/50">
+        <span>Archivo: JUSTICIA DIVINA</span>
+        <span class="text-gold">@imaginariocol3ctivo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: THREE.JS 3D + INTERACCIONES ==================== -->
+  <script>
+    // Datos reales de los expedientes de "Caja Archivos"
+    const archiveEntries = [
+      {
+        code: 'EXP-01 · PRENSA 1989',
+        title: 'La Portada del Escándalo',
+        body: 'El lunes 4 de septiembre de 1989, el diario chileno La Tercera tituló en letras rojas gigantes "¡Mafiosos!" en alusión al incidente de Roberto Rojas en el Estadio Maracaná. Ese titular encapsula la mezcla de indignación, mito y sospecha que inspira la estética conspirativa de JUSTICIA DIVINA.'
+      },
+      {
+        code: 'EXP-02 · MARACANÁ',
+        title: '¿ROBO? y la Sanción de la FIFA',
+        body: 'En medio del partido decisivo en Brasil, la bengala encendió una tormenta mediática y deportiva. La pregunta "¿Castigará la FIFA al Estadio Maracaná?" marcó a toda una generación de hinchas que vivió el episodio entre la épica y el desconcierto.'
+      },
+      {
+        code: 'EXP-03 · LA PELI',
+        title: 'Comedia Negra Futbolera',
+        body: 'JUSTICIA DIVINA se concibe como un largometraje de comedia negra, futbolero y conspirativo. No es un documental solemne: es una mirada mordaz, cercana y apasionada hecha "de hinchas para hinchas", actualmente en etapa de desarrollo.'
+      },
+      {
+        code: 'EXP-04 · PRODUCTORA',
+        title: 'Imaginario Colectivo',
+        body: 'Proyecto impulsado por Imaginario Colectivo (@imaginariocol3ctivo). Puedes seguir todas las novedades, publicaciones (33+) y el crecimiento de la comunidad oficial en Instagram (@justiciad1vina) y en Facebook (justiciadivinapelicula).'
+      }
+    ];
+
+    // Modales
+    function openNewspaperModal() {
+      document.getElementById('newspaper-modal').classList.add('open');
+    }
+    function closeNewspaperModal() {
+      document.getElementById('newspaper-modal').classList.remove('open');
+    }
+    document.getElementById('open-newspaper-btn').addEventListener('click', openNewspaperModal);
+
+    function openArchiveModal(index) {
+      const entry = archiveEntries[index];
+      if (!entry) return;
+      document.getElementById('archive-modal-code').textContent = entry.code;
+      document.getElementById('archive-modal-title').textContent = entry.title;
+      document.getElementById('archive-modal-body').textContent = entry.body;
+      document.getElementById('archive-modal').classList.add('open');
+    }
+    function closeArchiveModal() {
+      document.getElementById('archive-modal').classList.remove('open');
+    }
+
+    // Cerrar modales con tecla ESC o clic en el fondo
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeNewspaperModal();
+        closeArchiveModal();
+      }
+    });
+    ['newspaper-modal', 'archive-modal'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => {
+        if (e.target === el) el.classList.remove('open');
+      });
+    });
+
+    // Menú móvil
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Efecto Parallax 3D en capas para el título del Hero
+    const titleJusticia = document.getElementById('title-justicia');
+    const titleDivina = document.getElementById('title-divina');
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2;
+      const y = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (titleJusticia && titleDivina) {
+        titleJusticia.style.transform = `translate3d(${x * -10}px, ${y * -6}px, 45px) rotateY(${x * 5}deg) rotateX(${y * -4}deg)`;
+        titleDivina.style.transform = `translate3d(${x * 14}px, ${y * 8}px, 65px) rotateY(${x * 7}deg) rotateX(${y * -5}deg)`;
+      }
+    });
+
+    // Efecto Tilt 3D interactivo en todas las tarjetas .tilt-card
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${y * -10}deg) scale3d(1.02, 1.02, 1.02)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) scale3d(1, 1, 1)';
+      });
+    });
+
+    // Animación Reveal 3D al hacer scroll
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal-3d').forEach(el => revealObserver.observe(el));
+
+    // Contadores animados para estadísticas de comunidad
+    let countersStarted = false;
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !countersStarted) {
+          countersStarted = true;
+          document.querySelectorAll('.counter').forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'), 10);
+            let current = 0;
+            const step = Math.max(1, Math.ceil(target / 45));
+            const timer = setInterval(() => {
+              current += step;
+              if (current >= target) {
+                counter.textContent = target;
+                clearInterval(timer);
+              } else {
+                counter.textContent = current;
+              }
+            }, 24);
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+    const comunidadSection = document.getElementById('comunidad');
+    if (comunidadSection) counterObserver.observe(comunidadSection);
+
+    // ==================== ESCENA 3D THREE.JS (HERO) ====================
+    function initThreeHero() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      try {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 7.5;
+
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Grupo principal (balón estilizado en wireframe oro + núcleo rojo)
+        const centerpiece = new THREE.Group();
+        const ballGeo = new THREE.IcosahedronGeometry(2.35, 1);
+        const ballWire = new THREE.WireframeGeometry(ballGeo);
+        const ballMat = new THREE.LineBasicMaterial({
+          color: 0xD4B982,
+          transparent: true,
+          opacity: 0.34
+        });
+        const ballMesh = new THREE.LineSegments(ballWire, ballMat);
+        centerpiece.add(ballMesh);
+
+        // Anillo orbital estilo estadio nocturno
+        const ringGeo = new THREE.TorusGeometry(3.55, 0.018, 12, 100);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xB31B1B,
+          transparent: true,
+          opacity: 0.45
+        });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = Math.PI / 2.6;
+        centerpiece.add(ringMesh);
+
+        // Segundo anillo dorado fino
+        const ringGeo2 = new THREE.TorusGeometry(4.1, 0.01, 10, 100);
+        const ringMat2 = new THREE.MeshBasicMaterial({
+          color: 0xD4B982,
+          transparent: true,
+          opacity: 0.2
+        });
+        const ringMesh2 = new THREE.Mesh(ringGeo2, ringMat2);
+        ringMesh2.rotation.x = Math.PI / 1.9;
+        ringMesh2.rotation.y = Math.PI / 6;
+        centerpiece.add(ringMesh2);
+
+        scene.add(centerpiece);
+
+        // Partículas de humo / bengala roja y motas de polvo doradas
+        const particleCount = 340;
+        const posArray = new Float32Array(particleCount * 3);
+        const colorArray = new Float32Array(particleCount * 3);
+        const red = new THREE.Color(0xB31B1B);
+        const gold = new THREE.Color(0xD4B982);
+
+        for (let i = 0; i < particleCount; i++) {
+          const i3 = i * 3;
+          posArray[i3] = (Math.random() - 0.5) * 18;
+          posArray[i3 + 1] = (Math.random() - 0.5) * 12;
+          posArray[i3 + 2] = (Math.random() - 0.5) * 10;
+
+          const c = Math.random() > 0.45 ? red : gold;
+          colorArray[i3] = c.r;
+          colorArray[i3 + 1] = c.g;
+          colorArray[i3 + 2] = c.b;
+        }
+
+        const particlesGeo = new THREE.BufferGeometry();
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+        const particlesMat = new THREE.PointsMaterial({
+          size: 0.055,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.72
+        });
+        const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particlesMesh);
+
+        // Interacción suave con mouse y scroll
+        let mouseX = 0;
+        let mouseY = 0;
+        let scrollY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+          mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+          mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        window.addEventListener('scroll', () => {
+          scrollY = window.scrollY;
+        });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Loop de animación
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const elapsed = clock.getElapsedTime();
+
+          centerpiece.rotation.y = elapsed * 0.14 + mouseX * 0.35;
+          centerpiece.rotation.x = Math.sin(elapsed * 0.25) * 0.12 + mouseY * 0.2 + scrollY * 0.0005;
+
+          ringMesh.rotation.z = elapsed * 0.12;
+          ringMesh2.rotation.z = -elapsed * 0.08;
+
+          particlesMesh.rotation.y = elapsed * 0.03 + mouseX * 0.08;
+          particlesMesh.rotation.x = mouseY * 0.05;
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {
+        console.warn('WebGL no disponible en este navegador:', err);
+      }
+    }
+
+    window.addEventListener('load', initThreeHero);
+  </script>
+</body>
+</html>

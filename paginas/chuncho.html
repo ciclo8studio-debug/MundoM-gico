@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EL CHUNCHO — Chile, 1980 | Imaginario Colectivo</title>
+  <meta name="description" content="EL CHUNCHO. Drama histórico y road movie de Imaginario Colectivo. Chile, 1980. Un viaje sin retorno por la carretera del silencio." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (serif editorial), DM Sans (cuerpo limpio), IBM Plex Mono (bitácora y kilometraje) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#EAE3D6',
+            cream: '#F2ECE1',
+            sand: '#DFD6C5',
+            asphalt: '#262C30',
+            charcoal: '#1D1F1E',
+            terracotta: '#8C4A32',
+            terracottaSoft: '#A65D43',
+            olive: '#595B4A',
+            slateRoad: '#3A4750',
+            ink: '#22211E',
+            inkMuted: '#5C584F',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --parchment: #EAE3D6;
+      --cream: #F2ECE1;
+      --asphalt: #262C30;
+      --charcoal: #1D1F1E;
+      --terracotta: #8C4A32;
+      --olive: #595B4A;
+      --slate-road: #3A4750;
+      --ink: #22211E;
+    }
+
+    html, body {
+      background-color: var(--parchment);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Textura sutil de papel y grano cinematográfico analógico */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    /* Hairlines editoriales */
+    .hairline-b {
+      border-bottom: 1px solid rgba(34, 33, 30, 0.14);
+    }
+    .hairline-t {
+      border-top: 1px solid rgba(34, 33, 30, 0.14);
+    }
+    .hairline-dark-b {
+      border-bottom: 1px solid rgba(242, 236, 225, 0.16);
+    }
+
+    /* Animaciones serenas de entrada (fade-up) */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fade-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Canvas del horizonte en el Hero */
+    #horizon-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Transición suave para la tarjeta de la bitácora */
+    .log-panel {
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+    .log-panel.switching {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* Scrollbar sobrio */
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EAE3D6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B8AE9C;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8C4A32;
+    }
+  </style>
+</head>
+<body class="bg-parchment text-ink antialiased selection:bg-terracotta selection:text-cream">
+  <!-- Textura sutil de papel -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- ==================== 1. NAVEGACIÓN MINIMALISTA FIJA ==================== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-parchment/85 backdrop-blur-md hairline-b">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between">
+      <!-- Logo tipográfico -->
+      <a href="#inicio" class="group flex items-baseline gap-3">
+        <span class="font-serif text-xl sm:text-2xl font-semibold tracking-[0.06em] text-ink group-hover:text-terracotta transition-colors">
+          EL CHUNCHO
+        </span>
+      </a>
+
+      <!-- Enlaces de navegación escritorio -->
+      <nav class="hidden md:flex items-center gap-8 text-[12px] tracking-[0.14em] uppercase text-inkMuted font-medium">
+        <a href="#historia" class="hover:text-ink transition-colors">Historia</a>
+        <a href="#bitacora" class="hover:text-ink transition-colors">Bitácora 1980</a>
+        <a href="#direccion" class="hover:text-ink transition-colors">Nota de Dirección</a>
+        <a href="#ficha" class="hover:text-ink transition-colors">Ficha</a>
+      </nav>
+
+      <!-- Etiqueta discreta / Menú móvil -->
+      <div class="flex items-center gap-4">
+        <span class="hidden sm:inline-block font-mono text-[10px] tracking-[0.22em] uppercase text-olive border border-olive/35 px-2.5 py-1 rounded-full">
+          Chile · 1980
+        </span>
+
+        <button id="menu-btn" type="button" aria-label="Abrir navegación" class="md:hidden p-2 text-ink hover:text-terracotta transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú móvil -->
+    <div id="mobile-menu" class="hidden md:hidden bg-cream hairline-b px-6 py-5 space-y-4 text-xs uppercase tracking-[0.18em] text-inkMuted">
+      <a href="#historia" class="block hover:text-ink mobile-link">Historia</a>
+      <a href="#bitacora" class="block hover:text-ink mobile-link">Bitácora 1980</a>
+      <a href="#direccion" class="block hover:text-ink mobile-link">Nota de Dirección</a>
+      <a href="#ficha" class="block hover:text-ink mobile-link">Ficha Técnica</a>
+      <div class="pt-2 font-mono text-[10px] text-olive tracking-[0.22em]">CHILE · 1980</div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO EDITORIAL DE PANTALLA COMPLETA ==================== -->
+  <section id="inicio" class="relative min-h-screen flex flex-col justify-between pt-28 pb-12 sm:pb-16 overflow-hidden">
+    <!-- Canvas sutil: horizonte de carretera desértica + neblina/polvo matinal -->
+    <canvas id="horizon-canvas" aria-hidden="true"></canvas>
+
+    <!-- Degradado suave para garantizar legibilidad del título -->
+    <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to bottom, rgba(234,227,214,0.88) 0%, rgba(234,227,214,0.45) 45%, rgba(234,227,214,0.72) 100%);"></div>
+
+    <!-- Metadata superior discreta -->
+    <div class="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-8 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-inkMuted">
+      <span>Imaginario Colectivo · Presenta</span>
+      <span class="text-terracotta">Drama Histórico · En Desarrollo</span>
+    </div>
+
+    <!-- Título principal y subtítulo poético -->
+    <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 text-center my-auto py-12">
+      <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-olive mb-6">
+        Carretera Longitudinal · 1980
+      </p>
+
+      <h1 class="font-serif font-normal text-ink leading-[0.9] tracking-[-0.015em] text-[clamp(3.6rem,11vw,8.6rem)]">
+        EL CHUNCHO
+      </h1>
+
+      <div class="w-16 h-px bg-terracotta/60 mx-auto my-7 sm:my-9"></div>
+
+      <p class="font-serif italic text-xl sm:text-2xl md:text-[28px] text-slateRoad max-w-2xl mx-auto leading-snug">
+        Un viaje sin retorno por la carretera del silencio.
+      </p>
+
+      <div class="mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#bitacora" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-ink text-cream hover:bg-terracotta transition-colors duration-300 text-xs uppercase tracking-[0.18em] font-medium">
+          <span>Explorar la bitácora</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <a href="#historia" class="inline-flex items-center px-6 py-3.5 rounded-full border border-ink/25 text-ink hover:border-terracotta hover:text-terracotta transition-colors duration-300 text-xs uppercase tracking-[0.18em] font-medium">
+          Leer premisa
+        </a>
+      </div>
+    </div>
+
+    <!-- Pie del Hero -->
+    <div class="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-8 flex items-end justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-inkMuted">
+      <span class="hidden sm:inline">KM 000 — KM 405</span>
+      <span class="mx-auto sm:mx-0">Registro de carretera</span>
+    </div>
+  </section>
+
+  <!-- ==================== 3. SINOPSIS / PREMISA ==================== -->
+  <section id="historia" class="bg-cream hairline-t hairline-b py-20 sm:py-28 lg:py-32">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <!-- Columna izquierda: Etiqueta y cita editorial -->
+        <div class="lg:col-span-5 fade-up">
+          <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-terracotta mb-5">
+            I · La Premisa
+          </p>
+          <blockquote class="font-serif italic text-3xl sm:text-4xl lg:text-[40px] leading-[1.18] text-ink">
+            “Al principio era madera, harina y esperanza. Después, el silencio en el espejo retrovisor.”
+          </blockquote>
+          <p class="mt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-olive">
+            Chile · Invierno de 1980
+          </p>
+        </div>
+
+        <!-- Columna derecha: Narrativa contenida y humana -->
+        <div class="lg:col-span-7 lg:pl-8 lg:border-l border-ink/10 space-y-6 text-base sm:text-[17px] leading-[1.85] text-ink/85 fade-up">
+          <p>
+            En 1980, en pleno rigor de la dictadura militar chilena, un camionero acostumbrado a recorrer los caminos rurales transportando madera, víveres y encargos cotidianos ve cómo su oficio cambia para siempre en un control nocturno.
+          </p>
+          <p>
+            Obligado bajo amenaza a trasladar cuerpos de personas fallecidas hacia parajes remotos para abandonarlos lejos de toda mirada, el hombre descubre que el miedo no siempre grita: a veces simplemente se sienta en el asiento del copiloto y mide el tiempo en kilómetros.
+          </p>
+          <p class="text-inkMuted text-sm sm:text-[15px] pt-2">
+            <em>El Chuncho</em> no busca el horror gráfico ni la reconstrucción espectacular. Es un drama íntimo y contenido sobre el peso de la memoria, la complicidad forzada y la frágil dignidad de quienes fueron convertidos en testigos en contra de su voluntad.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. BITÁCORA DE RUTA INTERACTIVA — CHILE, 1980 ==================== -->
+  <section id="bitacora" class="bg-parchment py-20 sm:py-28 lg:py-32">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- Cabecera de sección -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 fade-up">
+        <div>
+          <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-terracotta mb-3">
+            II · Bitácora de Ruta Interactiva
+          </p>
+          <h2 class="font-serif text-4xl sm:text-5xl lg:text-[56px] font-medium leading-[1.05] text-ink">
+            Chile, 1980
+          </h2>
+        </div>
+        <p class="text-sm text-inkMuted max-w-sm leading-relaxed">
+          Selecciona un tramo del recorrido para revisar el registro del odómetro, la hora, el clima y el cambio silencioso en la carga.
+        </p>
+      </div>
+
+      <!-- Selector de tramos / Odómetro minimalista -->
+      <div class="fade-up mb-10">
+        <!-- Barra de progreso de carretera -->
+        <div class="relative h-[2px] bg-ink/15 w-full mb-6">
+          <div id="route-progress" class="h-full bg-terracotta transition-all duration-500 ease-out" style="width: 12%;"></div>
+        </div>
+
+        <!-- Botones de tramos -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" role="tablist" aria-label="Tramos de la bitácora">
+          <button type="button" data-index="0" class="route-btn text-left p-4 rounded-lg border border-terracotta bg-cream transition-all duration-250 focus:outline-none">
+            <span class="font-mono text-[11px] tracking-[0.16em] text-terracotta block mb-1">KM 000</span>
+            <span class="font-serif text-lg sm:text-xl text-ink font-medium leading-tight block">Carga Ordinaria</span>
+          </button>
+
+          <button type="button" data-index="1" class="route-btn text-left p-4 rounded-lg border border-ink/15 bg-transparent hover:bg-cream/60 transition-all duration-250 focus:outline-none">
+            <span class="font-mono text-[11px] tracking-[0.16em] text-inkMuted block mb-1">KM 142</span>
+            <span class="font-serif text-lg sm:text-xl text-ink font-medium leading-tight block">El Control Nocturno</span>
+          </button>
+
+          <button type="button" data-index="2" class="route-btn text-left p-4 rounded-lg border border-ink/15 bg-transparent hover:bg-cream/60 transition-all duration-250 focus:outline-none">
+            <span class="font-mono text-[11px] tracking-[0.16em] text-inkMuted block mb-1">KM 318</span>
+            <span class="font-serif text-lg sm:text-xl text-ink font-medium leading-tight block">El Desvío</span>
+          </button>
+
+          <button type="button" data-index="3" class="route-btn text-left p-4 rounded-lg border border-ink/15 bg-transparent hover:bg-cream/60 transition-all duration-250 focus:outline-none">
+            <span class="font-mono text-[11px] tracking-[0.16em] text-inkMuted block mb-1">KM 405</span>
+            <span class="font-serif text-lg sm:text-xl text-ink font-medium leading-tight block">El Peso del Silencio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta editorial dinámica -->
+      <div id="log-panel" class="log-panel bg-cream border border-ink/12 rounded-xl p-7 sm:p-10 lg:p-12 shadow-[0_18px_50px_rgba(34,33,30,0.06)] fade-up">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <!-- Datos técnicos de la bitácora -->
+          <div class="lg:col-span-4 space-y-5 font-mono text-xs lg:border-r border-ink/12 lg:pr-8">
+            <div class="flex items-baseline justify-between hairline-b pb-3">
+              <span class="text-inkMuted uppercase tracking-[0.16em]">Registro</span>
+              <span id="log-code" class="text-terracotta font-medium">BIT-80 / 01</span>
+            </div>
+            <div class="flex items-baseline justify-between hairline-b pb-3">
+              <span class="text-inkMuted uppercase tracking-[0.16em]">Odómetro</span>
+              <span id="log-km" class="text-ink font-medium">KM 000</span>
+            </div>
+            <div class="flex items-baseline justify-between hairline-b pb-3">
+              <span class="text-inkMuted uppercase tracking-[0.16em]">Hora</span>
+              <span id="log-time" class="text-ink">06:15 hrs</span>
+            </div>
+            <div class="flex items-baseline justify-between hairline-b pb-3">
+              <span class="text-inkMuted uppercase tracking-[0.16em]">Clima</span>
+              <span id="log-weather" class="text-slateRoad text-right">Neblina baja · 7°C</span>
+            </div>
+            <div class="pt-1">
+              <span class="text-inkMuted uppercase tracking-[0.16em] block mb-1.5">Carga declarada</span>
+              <span id="log-cargo" class="inline-block text-ink bg-sand/70 px-3 py-1.5 rounded text-[11px]">
+                Madera de pino, sacos de harina y víveres
+              </span>
+            </div>
+          </div>
+
+          <!-- Relato humano del tramo -->
+          <div class="lg:col-span-8 flex flex-col justify-center">
+            <h3 id="log-title" class="font-serif text-3xl sm:text-4xl text-ink font-medium mb-4">
+              Carga Ordinaria
+            </h3>
+            <p id="log-story" class="text-base sm:text-lg leading-[1.85] text-ink/85 mb-6">
+              Antes de que oscurezca el país, la rutina del camino es predecible. El motor diésel despierta el patio de tierra, se amarran las lonas con cuidado y se revisa la guía de despacho. La carretera todavía promete el regreso a casa al caer la tarde.
+            </p>
+            <p id="log-quote" class="font-serif italic text-xl text-olive border-l-2 border-terracotta/50 pl-4">
+              “Uno conoce cada curva cuando sabe para quién lleva el pan.”
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. NOTA DE DIRECCIÓN (BLOQUE ASFALTO PROFUNDO) ==================== -->
+  <section id="direccion" class="bg-asphalt text-cream py-24 sm:py-32 lg:py-36 relative overflow-hidden">
+    <!-- Detalle editorial de línea sutil -->
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 relative z-10 fade-up">
+      <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-terracottaSoft mb-6">
+        III · Nota de Dirección
+      </p>
+
+      <h2 class="font-serif text-4xl sm:text-5xl lg:text-[54px] font-normal leading-[1.1] text-cream mb-10 max-w-3xl">
+        Mirar hacia el costado del camino, donde el miedo también deja huellas.
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-8 md:gap-12 text-[15px] sm:text-base leading-[1.9] text-cream/80 font-light">
+        <p>
+          La historia oficial suele narrar los grandes hechos con fechas exactas y voces firmes. <em>El Chuncho</em> nace de una pregunta más silenciosa: ¿qué ocurre dentro de un hombre común cuando la violencia irrumpe en su cabina y le arrebata la posibilidad de decir que no?
+        </p>
+        <p>
+          Nos interesa una puesta en escena honesta, austera y profundamente humana. Sin subrayados innecesarios ni morbo: el sonido del viento en los vidrios, el polvo que se levanta en la berma y la mirada cansada de un testigo obligado que carga con una memoria imposible de descargar.
+        </p>
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-cream/15 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-cream/55">
+        <span>Imaginario Colectivo · Chile</span>
+        <span>Memoria · Silencio · Dignidad</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. FICHA TÉCNICA Y DOSSIER ==================== -->
+  <section id="ficha" class="bg-cream py-20 sm:py-28 lg:py-32 hairline-t">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 fade-up">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div>
+          <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-terracotta mb-3">
+            IV · Ficha Técnica y Dossier
+          </p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-medium text-ink">
+            Registro del Proyecto
+          </h2>
+        </div>
+        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-olive">
+          Dossier de Prensa
+        </span>
+      </div>
+
+      <!-- Tabla editorial limpia con hairlines -->
+      <dl class="divide-y divide-ink/15 hairline-t hairline-b">
+        <div class="py-5 sm:py-6 grid sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+          <dt class="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.18em] text-inkMuted">Proyecto</dt>
+          <dd class="sm:col-span-8 font-serif text-2xl sm:text-[26px] text-ink">El Chuncho</dd>
+        </div>
+
+        <div class="py-5 sm:py-6 grid sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+          <dt class="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.18em] text-inkMuted">Casa Productora</dt>
+          <dd class="sm:col-span-8 text-base sm:text-lg text-ink font-medium">
+            Imaginario Colectivo
+            <a href="https://www.instagram.com/imaginariocol3ctivo/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-terracotta hover:underline ml-2">
+              @imaginariocol3ctivo
+            </a>
+          </dd>
+        </div>
+
+        <div class="py-5 sm:py-6 grid sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+          <dt class="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.18em] text-inkMuted">País / Época</dt>
+          <dd class="sm:col-span-8 text-base sm:text-lg text-ink">Chile · 1980</dd>
+        </div>
+
+        <div class="py-5 sm:py-6 grid sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+          <dt class="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.18em] text-inkMuted">Género</dt>
+          <dd class="sm:col-span-8 text-base sm:text-lg text-ink">Drama histórico / Road movie</dd>
+        </div>
+
+        <div class="py-5 sm:py-6 grid sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+          <dt class="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.18em] text-inkMuted">Estado</dt>
+          <dd class="sm:col-span-8 text-base sm:text-lg text-ink flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-olive inline-block"></span>
+            En desarrollo / Dossier de prensa
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER RESPETUOSO ==================== -->
+  <footer class="bg-charcoal text-cream/75 py-12 sm:py-14">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="text-center sm:text-left">
+        <span class="font-serif text-xl tracking-[0.06em] text-cream block">EL CHUNCHO</span>
+        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-cream/45">
+          Chile · 1980 — Memoria y cine de autor
+        </span>
+      </div>
+
+      <div class="flex items-center gap-6 font-mono text-[11px] uppercase tracking-[0.18em]">
+        <a href="https://www.instagram.com/imaginariocol3ctivo/" target="_blank" rel="noopener noreferrer" class="text-cream/85 hover:text-terracottaSoft transition-colors">
+          @imaginariocol3ctivo ↗
+        </a>
+        <a href="#inicio" class="text-cream/50 hover:text-cream transition-colors">
+          Volver arriba ↑
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // 1. Datos de la Bitácora de Ruta Interactiva (Chile, 1980)
+    const routeLogs = [
+      {
+        code: 'BIT-80 / 01',
+        km: 'KM 000',
+        progress: '14%',
+        time: '06:15 hrs',
+        weather: 'Neblina baja · 7°C',
+        cargo: 'Madera de pino, sacos de harina y víveres',
+        title: 'Carga Ordinaria',
+        story: 'Antes de que oscurezca el país, la rutina del camino es predecible. El motor diésel despierta el patio de tierra, se amarran las lonas con cuidado y se revisa la guía de despacho. La carretera todavía promete el regreso a casa al caer la tarde.',
+        quote: '“Uno conoce cada curva cuando sabe para quién lleva el pan.”'
+      },
+      {
+        code: 'BIT-80 / 02',
+        km: 'KM 142',
+        progress: '42%',
+        time: '23:40 hrs',
+        weather: 'Viento seco · 4°C',
+        cargo: 'Sin guía · Orden verbal bajo amenaza',
+        title: 'El Control Nocturno',
+        story: 'Dos linternas cortan la oscuridad antes del puente. No revisan los papeles ni preguntan por la carga habitual. Una voz firme da una dirección sin nombre y advierte que no se debe mirar atrás ni apagar el motor.',
+        quote: '“La llave seguía en el contacto, pero el volante dejó de pertenecerme.”'
+      },
+      {
+        code: 'BIT-80 / 03',
+        km: 'KM 318',
+        progress: '74%',
+        time: '02:55 hrs',
+        weather: 'Despejado helado · 2°C',
+        cargo: 'Bultos cubiertos con lona gris',
+        title: 'El Desvío',
+        story: 'El asfalto desaparece bajo los neumáticos y comienza la huella de ripio hacia los cerros. Cada kilómetro pesa distinto cuando el silencio de la cabina se vuelve más fuerte que el ruido del motor.',
+        quote: '“No había letreros ni faroles. Solo el cielo quieto mirando pasar el camión.”'
+      },
+      {
+        code: 'BIT-80 / 04',
+        km: 'KM 405',
+        progress: '100%',
+        time: '05:20 hrs',
+        weather: 'Camanchaca matinal · 5°C',
+        cargo: 'Cabina vacía · Memoria intacta',
+        title: 'El Peso del Silencio',
+        story: 'Al amanecer, la carretera vuelve a verse igual que el día anterior. El camión regresa vacío, pero algo irrevocable quedó enterrado lejos del camino. Seguir manejando se convierte en una forma silenciosa de recordar.',
+        quote: '“El camión volvió sin carga. Yo nunca pude bajar de ese viaje.”'
+      }
+    ];
+
+    const routeButtons = document.querySelectorAll('.route-btn');
+    const routeProgress = document.getElementById('route-progress');
+    const logPanel = document.getElementById('log-panel');
+
+    function updateRouteLog(index) {
+      const data = routeLogs[index];
+      if (!data || !logPanel) return;
+
+      // Actualizar estado visual de los botones
+      routeButtons.forEach((btn, i) => {
+        const kmLabel = btn.querySelector('span');
+        if (i === index) {
+          btn.classList.add('border-terracotta', 'bg-cream');
+          btn.classList.remove('border-ink/15', 'bg-transparent');
+          if (kmLabel) {
+            kmLabel.classList.add('text-terracotta');
+            kmLabel.classList.remove('text-inkMuted');
+          }
+        } else {
+          btn.classList.remove('border-terracotta', 'bg-cream');
+          btn.classList.add('border-ink/15', 'bg-transparent');
+          if (kmLabel) {
+            kmLabel.classList.remove('text-terracotta');
+            kmLabel.classList.add('text-inkMuted');
+          }
+        }
+      });
+
+      // Animar barra de progreso del odómetro
+      if (routeProgress) {
+        routeProgress.style.width = data.progress;
+      }
+
+      // Transición suave del contenido
+      logPanel.classList.add('switching');
+      setTimeout(() => {
+        document.getElementById('log-code').textContent = data.code;
+        document.getElementById('log-km').textContent = data.km;
+        document.getElementById('log-time').textContent = data.time;
+        document.getElementById('log-weather').textContent = data.weather;
+        document.getElementById('log-cargo').textContent = data.cargo;
+        document.getElementById('log-title').textContent = data.title;
+        document.getElementById('log-story').textContent = data.story;
+        document.getElementById('log-quote').textContent = data.quote;
+        logPanel.classList.remove('switching');
+      }, 180);
+    }
+
+    routeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-index'), 10);
+        updateRouteLog(idx);
+      });
+    });
+
+    // 2. Menú móvil
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+    }
+
+    // 3. IntersectionObserver para animaciones fade-up serenas
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // 4. Canvas sutil en el Hero: horizonte de carretera desértica + neblina/polvo matinal
+    function initHorizonCanvas() {
+      const canvas = document.getElementById('horizon-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let scrollOffset = 0;
+
+      const dust = Array.from({ length: 48 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.8 + 0.5,
+        speedX: Math.random() * 0.00018 + 0.00005,
+        alpha: Math.random() * 0.25 + 0.06
+      }));
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('scroll', () => {
+        scrollOffset = window.scrollY;
+      }, { passive: true });
+      resize();
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        const horizonY = height * 0.66 - scrollOffset * 0.08;
+
+        // Silueta sutil de cordillera / cerros lejanos
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.bezierCurveTo(width * 0.2, horizonY - 38, width * 0.35, horizonY - 12, width * 0.5, horizonY - 26);
+        ctx.bezierCurveTo(width * 0.68, horizonY - 46, width * 0.85, horizonY - 14, width, horizonY - 28);
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(89, 91, 74, 0.09)';
+        ctx.fill();
+
+        // Línea de horizonte fina
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.lineTo(width, horizonY);
+        ctx.strokeStyle = 'rgba(58, 71, 80, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Perspectiva minimalista de carretera longitudinal
+        const vanishX = width * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(vanishX, horizonY);
+        ctx.lineTo(width * 0.14, height);
+        ctx.moveTo(vanishX, horizonY);
+        ctx.lineTo(width * 0.86, height);
+        ctx.strokeStyle = 'rgba(140, 74, 50, 0.18)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // Línea punteada central muy tenue
+        ctx.setLineDash([8, 12]);
+        ctx.beginPath();
+        ctx.moveTo(vanishX, horizonY + 10);
+        ctx.lineTo(vanishX, height);
+        ctx.strokeStyle = 'rgba(58, 71, 80, 0.16)';
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Partículas de polvo / neblina matinal en movimiento suave
+        dust.forEach(p => {
+          p.x += p.speedX;
+          if (p.x > 1.05) p.x = -0.05;
+          const px = p.x * width;
+          const py = p.y * height + Math.sin(p.x * Math.PI * 2) * 8;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(140, 74, 50, ${p.alpha})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+
+    window.addEventListener('load', initHorizonCanvas);
+  </script>
+</body>
+</html>
