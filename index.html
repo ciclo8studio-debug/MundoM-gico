@@ -1226,7 +1226,7 @@ section[id]{scroll-margin-top:58px}
 <nav id="nav" aria-label="Principal">
   <div class="izq"><a class="marca" href="#inicio"><img data-logo alt="Imaginario Colectivo, inicio"></a>
     <span class="estado" id="estado"><i aria-hidden="true"></i><span id="estado-txt"></span></span></div>
-  <ul id="menu"><li><a href="#nosotros">Nosotros</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#proyectos">Proyectos</a></li><li><a href="#proceso">Cómo trabajamos</a></li><li><a href="#creaciones">Creaciones</a></li><li><a href="#bitacora">Bitácora</a></li><li><a href="#contacto">Contacto</a></li><li class="menu-pie" aria-hidden="true"><span>Santiago, Chile</span><span>33°27′ S · 70°40′ O</span></li></ul>
+  <ul id="menu"><li><a href="#nosotros">Nosotros</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#proyectos">Proyectos</a></li><li><a href="#proceso">Cómo trabajamos</a></li><li><a href="#creaciones">Creaciones</a></li><li><a href="#asesoria" data-en="Script consulting">Asesoría de guion</a></li><li><a href="#bitacora">Bitácora</a></li><li><a href="#contacto">Contacto</a></li><li class="menu-pie" aria-hidden="true"><span>Santiago, Chile</span><span>33°27′ S · 70°40′ O</span></li></ul>
   <div class="hora"><div class="idioma" role="group" aria-label="Seleccionar idioma"><span aria-hidden="true">[</span><button type="button" data-l="es" lang="es" aria-label="Español">ES</button><span aria-hidden="true">/</span><button type="button" data-l="en" lang="en" aria-label="English">EN</button><span aria-hidden="true">]</span></div><span class="ctx" id="ctx" aria-hidden="true">[Inicio]</span><span>Santiago</span> <time id="hora">--:--</time></div>
   <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
 </nav>
@@ -1384,6 +1384,7 @@ section[id]{scroll-margin-top:58px}
     <h2 data-en="Script<br>consulting">Asesoría<br>de guion</h2>
     <p data-en="We are screenwriters and have developed short films, documentaries and series. We have been awarded screenwriting grants, taken part in workshops and been mentored by leading professionals.">Somos guionistas, hemos desarrollado cortometrajes, documentales, series. Nos hemos adjudicado fondos de Guion, hemos participado en talleres y hemos recibido mentorías de destacados profesionales.</p>
     <p data-en="We have run workshops for foundations, municipalities and companies. We work with filmmakers, directors and screenwriters, collaborating on the processes and stages of the craft of screenwriting.">Hemos desarrollado talleres para fundaciones, municipalidades, empresas. Trabajamos con cineastas, directores, guionistas, colaboramos en los procesos y etapas del oficio del guion.</p>
+    <p><a class="btn" href="https://wa.me/56974893193?text=Hola%2C%20quiero%20agendar%20una%20asesor%C3%ADa%20de%20guion." target="_blank" rel="noopener" style="background:#0a0a0a;color:#fff;font-style:normal" data-en="Book a consultation">Agenda una asesoría</a></p>
   </div>
 </section>
 <!-- ======================================================================
@@ -2525,7 +2526,7 @@ document.querySelectorAll('#nos-texto p').forEach(p=>{const m='Imaginario Colect
 @keyframes as-flota{0%,100%{top:-6px}50%{top:6px}}
 </style>
 <script>
-if(document.documentElement.lang.startsWith('en'))document.querySelectorAll('#asesoria [data-en]').forEach(e=>e.innerHTML=e.dataset.en);
+if(document.documentElement.lang.startsWith('en'))document.querySelectorAll('#asesoria [data-en], #menu [data-en]').forEach(e=>e.innerHTML=e.dataset.en);
 </script>
 <script>
 /* Nubes en movimiento: deforma la foto en tiempo real. El sol queda quieto. */
@@ -2577,5 +2578,9 @@ if(document.documentElement.lang.startsWith('en'))document.querySelectorAll('#as
   img.src=getComputedStyle(sec.querySelector('.foto')).backgroundImage.slice(5,-2);
 })();
 </script>
+<style>/* el bloque amarillo de asesoría también flota */
+#asesoria .texto{animation:as-bloque 6s ease-in-out infinite}
+@keyframes as-bloque{0%,100%{transform:translateY(-8px)}50%{transform:translateY(8px)}}
+</style>
 </body>
 </html>
