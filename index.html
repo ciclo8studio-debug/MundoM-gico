@@ -158,7 +158,7 @@ window.CONTENIDO = {
     bajada: "Ficción · Documental · Microseries y contenido digital · Videoclip.",
     items: [
       { id: "ficcion", titulo: "Ficción", foto: "",
-        video: "1232524614",   // número del video en Vimeo (provisorio: es el reel). "" = sin video
+        video: "",   // número del video en Vimeo. "" = sin video (abajo se muestran los afiches)
         texto: [
         "Desarrollamos y producimos historias de ficción con identidad propia, personajes memorables y miradas particulares sobre el mundo que nos rodea. Nos interesan las narrativas originales, capaces de explorar distintos géneros y universos, conectando con las audiencias desde lo emocional y lo cinematográfico.",
         "Actualmente desarrollamos largometrajes y series en distintas etapas, participando en laboratorios, mercados y espacios de industria nacionales e internacionales." ] },
@@ -563,7 +563,7 @@ section{padding:var(--air) var(--pad)}
 footer{background:var(--yellow);color:var(--black);padding:56px var(--pad) 24px;overflow:hidden}
 .pie{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;font:600 1.15rem var(--sub)}
 footer img{width:110px}
-.gigante{font:700 18.2vw/1 var(--display);text-transform:uppercase;letter-spacing:-.015em;white-space:nowrap;text-align:center;margin-top:32px;padding-top:.08em;border-top:1px solid var(--line)}
+.gigante{color:#FFCC00;font:700 18.2vw/1 var(--display);text-transform:uppercase;letter-spacing:-.015em;white-space:nowrap;text-align:center;margin-top:32px;padding-top:.08em;border-top:1px solid var(--line)}
 
 .js .entra{opacity:0;transform:translateY(32px)}.js .entra.ya{opacity:1;transform:none;transition:opacity .9s var(--ease),transform .9s var(--ease)}
 
@@ -955,8 +955,9 @@ html.menu-on #arriba{opacity:0}
 .creacion .ver{display:inline-block;margin-top:14px;font-weight:700;border-bottom:2px solid currentColor}
 .creacion-link{display:block;color:inherit;text-decoration:none}
 .creacion .marco{aspect-ratio:3/4;background:#e3e3e1;position:relative}
-.creacion .marco img{filter:grayscale(1);transition:filter var(--d-2),transform 1.2s var(--e-out)}
-.creacion-link:hover .marco img,.creacion-link:focus-visible .marco img{filter:none;transform:scale(1.045)}
+.creacion .marco{overflow:hidden}
+.creacion .marco img{filter:none;transition:transform .6s var(--e-out)}
+.creacion-link:hover .marco img,.creacion-link:focus-visible .marco img{filter:none;transform:scale(1.1)}
 .creacion .sin-foto{position:absolute;inset:0;display:flex;align-items:flex-end;padding:18px;background:var(--black);color:#fff;transition:background var(--d-2)}
 .creacion .sin-foto span{font:700 clamp(2rem,3.4vw,3.4rem)/.95 var(--display);text-transform:uppercase;letter-spacing:-.01em;overflow-wrap:anywhere}
 .creacion-link:hover .sin-foto,.creacion-link:focus-visible .sin-foto{background:var(--red)}
@@ -1167,6 +1168,32 @@ div.pista.agarra,div.pista.agarra a{cursor:grabbing}
   #area-sig{grid-area:2/2}#area-ant{grid-area:2/1}
   #area-ficha{grid-area:3/1/4/3;padding:28px 0 0;min-height:330px;align-self:start}
 }
+/* REALIZAMOS: barrido completo y amarillo de la página */
+#areas{grid-template-columns:130px minmax(0,calc(var(--foto) + 535px))}
+#area-pista{position:relative;overflow:hidden;min-width:0}
+#area-pista .hoja{display:grid;grid-template-columns:var(--foto) minmax(0,520px);column-gap:15px;align-items:stretch;height:100%;background:var(--cream)}
+#area-pista .fantasma{position:absolute;inset:0;pointer-events:none}
+#areas .flechas,#areas .flechas button{background:#FFCC00;color:#0A0A0A;border-color:#FFCC00}
+#areas .flechas button::before{content:none}
+#areas .flechas button:hover,#areas .flechas button:focus-visible{background:#0A0A0A;color:#FFCC00}
+@media(max-width:960px){
+  #areas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #area-sig{grid-area:1/2}#areas #area-ant{grid-area:1/1}#areas #area-sig{grid-area:1/2}
+  #area-pista{grid-area:2/1/3/3}
+  #area-pista .hoja{grid-template-columns:minmax(0,1fr);align-content:start}
+  #area-pista #area-pantalla{grid-area:auto}
+  #area-pista #area-ficha{grid-area:auto}
+}
+/* FICCIÓN: galería de afiches */
+.afiches{grid-column:1/-1;display:flex;gap:10px;height:clamp(300px,36vw,500px)}
+.afiches a{position:relative;flex:1 1 0;min-width:0;overflow:hidden;background:#0A0A0A;transition:flex-grow .6s cubic-bezier(.2,.7,.2,1)}
+.afiches a:hover,.afiches a:focus-visible{flex-grow:2.3}
+.afiches a:focus-visible{outline:3px solid #0A0A0A;outline-offset:2px}
+.afiches img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.afiches a:hover img,.afiches a:focus-visible img{transform:scale(1.05)}
+.afiches span{position:absolute;left:0;bottom:0;background:#FFCC00;color:#0A0A0A;padding:8px 14px;font:700 1.15rem var(--sub);opacity:0;transition:opacity .3s}
+.afiches a:hover span,.afiches a:focus-visible span{opacity:1}
+@media(max-width:700px){.afiches{display:grid;grid-template-columns:1fr 1fr;height:auto}.afiches a{aspect-ratio:3/4}.afiches span{opacity:1;font-size:1rem}}
 /* PROYECTOS: galería de videos */
 .cuadros{gap:clamp(28px,3vw,48px) 0}
 .cuadros button{display:block;aspect-ratio:auto;height:100%;padding:0;background:transparent!important;color:var(--text,#111);overflow:visible;vertical-align:top}
@@ -1237,8 +1264,7 @@ section[id]{scroll-margin-top:58px}
      ====================================================================== -->
 <header class="titular oscuro" id="inicio">
   <div class="meta" aria-hidden="true"><span class="tag">Santiago, Chile</span><span class="tag">33°27′ S · 70°40′ O</span><span class="tag tc-vivo" id="tc-hero"><i aria-hidden="true"></i>REC <b>00:00:00:00</b></span></div>
-  <h1><mark><span class="linea-t"><span>(Pensamos y desarrollamos</span></span> <span class="linea-t"><span>historias con idiosincrasia</span></span> <span class="linea-t"><span>chilena, pero con un</span></span> <span class="linea-t"><span>corazón universal.)</span></span></mark></h1>
-  <svg class="marca-hero" viewBox="0 0 1000 225" aria-hidden="true"><text x="0" y="215" font-size="250" textLength="1000" lengthAdjust="spacingAndGlyphs">IMAGINARIO</text></svg>
+<h1><mark><span class="linea-t"><span>PENSAMOS Y DESARROLLAMOS</span></span> <span class="linea-t"><span>HISTORIAS CON IDIOSINCRASIA</span></span> <span class="linea-t"><span>CHILENA, PERO CON UN</span></span> <span class="linea-t"><span>CORAZÓN UNIVERSAL</span></span></mark></h1>  <svg class="marca-hero" viewBox="0 0 1000 225" aria-hidden="true"><text x="0" y="200" font-size="250" textLength="1000" lengthAdjust="spacingAndGlyphs">IMAGINARIO</text></svg>
   <figure class="hero-foto" id="hero-foto"></figure>
   <div class="bajada">
     <div class="btns"><a class="btn" href="#proyectos">Ver proyectos</a><a class="btn linea" href="#contacto">Contactar</a></div>
@@ -1258,11 +1284,9 @@ section[id]{scroll-margin-top:58px}
     <div class="reel-texto" id="reel-texto">
       <h2 id="reel-titulo">Imaginario Colectivo</h2>
       <div class="reel-parrafos" id="reel-parrafos"></div>
-      <div class="presenta"><p>Somos un pequeño estudio creativo: creación y realización de contenido.</p><span class="tag">Ficción / Series / Documentales / Branded content</span>
+      <div class="presenta"><p>Somos un pequeño estudio creativo: creación y realización de contenido.</p><span class="tag">Ficción / Series / Documentales / Branded content / Video Clip </span>
         <div class="relato">
-          <p>Damos forma a las ideas de cada cliente para convertirlas en historias con identidad y fuerza narrativa. Trabajamos junto a marcas, pymes, agencias y fundaciones, explorando conceptos y combinando creatividad, estrategia y emoción para encontrar la mejor manera de comunicar cada mensaje.</p>
-          <p>Mezclamos ideas, imágenes y sensaciones para crear relatos que conmueven, sorprenden, emocionan o inquietan. Desarrollamos contenidos audiovisuales que conectan con las personas y cobran vida en distintas plataformas.</p>
-        </div></div>
+          <p>Damos forma a las ideas de cada cliente para convertirlas en historias con identidad y fuerza narrativa. Trabajamos junto a marcas, pymes, agencias y fundaciones, explorando conceptos y combinando creatividad, estrategia y emoción para encontrar la mejor manera de comunicar cada mensaje.</        </div></div>
       <div class="festivales" id="festivales"><span class="tag" aria-hidden="true">[Festivales, laboratorios y mercados]</span><ul id="fest-lista"></ul></div>
     </div>
   </div>
@@ -1281,8 +1305,10 @@ section[id]{scroll-margin-top:58px}
       <span class="cuenta"><b id="area-cuenta"></b><i class="prog" aria-hidden="true"><u></u></i></span>
       <button type="button" id="area-ant"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M10 1L4 7l6 6"/></svg> PREV</button>
     </div>
+    <div class="ventana" id="area-pista"><div class="hoja">
     <div class="pantalla" id="area-pantalla"></div>
     <div class="ficha" id="area-ficha" aria-live="polite"></div>
+    </div></div>
   </div>
   <ul class="cuadros" id="catalogo" aria-label="Proyectos"></ul>
 </section>
@@ -1698,29 +1724,49 @@ function sello(nombre){
     ['pointerenter','pointermove','pointerdown'].forEach(n=>pant.addEventListener(n,entra));
     ['pointerleave','pointercancel'].forEach(n=>pant.addEventListener(n,()=>{sobre=false;pide()}));
     addEventListener('resize',()=>{if(nueva){medir();pide()}});
-    return (url,x,dir)=>{
-      const yo=++turno, img=new Image();
-      img.onload=()=>{ if(yo!==turno) return;
-        medir(); const sig=preparar({img,x});
-        vieja=nueva; nueva=sig; lado=dir<0?-1:1; m=dir&&vieja?0:1;
-        if(!cv.isConnected) pant.append(cv); pide();
-      };
-      img.onerror=()=>cv.remove(); img.src=url;
+    return (img,x)=>{
+      if(!img){ cv.remove(); nueva=null; return; }
+      medir(); nueva=preparar({img,x}); vieja=null; m=1;
+      if(!cv.isConnected) pant.append(cv);
+      cancelAnimationFrame(raf); raf=0; dibuja(performance.now());
     };
   })();
+  // Barrido completo: la hoja anterior (foto + texto) sale mientras entra la nueva
+  let turno=0;
+  const hoja=$('area-pista').firstElementChild;
+  const copiar=()=>{
+    const f=hoja.cloneNode(true); f.classList.add('fantasma'); f.setAttribute('aria-hidden','true'); f.inert=true;
+    const o=hoja.querySelector('canvas'), n=f.querySelector('canvas');
+    if(o&&n) n.getContext('2d').drawImage(o,0,0);
+    return f;
+  };
   const ver=(i,dir)=>{
     k=(i+A.length)%A.length; const e=A[k], url=e.imagen||(C.heroFotos||[])[e.foto]||'';
+    const yo=++turno, img=new Image();
+    const listo=ok=>{ if(yo===turno) pintar(e,url,ok?img:null,dir||0) };
+    img.onload=()=>listo(true); img.onerror=()=>listo(false); img.src=url;
+    // avanza solo cada 10 segundos (no mientras el mouse está sobre la foto)
+    clearTimeout(reloj); reloj=setTimeout(function sigue(){ if(pant.matches(':hover')) reloj=setTimeout(sigue,3000); else ver(k+1,1) },10000);
+  };
+  const pintar=(e,url,img,dir)=>{
+    $('area-pista').querySelectorAll('.fantasma').forEach(f=>f.remove());
+    hoja.getAnimations().forEach(a=>a.cancel());
+    const mover=dir&&hoja.animate;
+    const fantasma=mover?copiar():null;
     const capa=el('div',{className:'capa'}); capa.setAttribute('role','img'); capa.setAttribute('aria-label',e.titulo);
     capa.style.cssText='background:#1a1a1a url("'+url+'") '+(e.encuadre||'center')+'/cover';
     pant.querySelectorAll('.capa').forEach(c=>c.remove()); pant.prepend(capa);
-    if(onda) onda(url,(parseFloat(e.encuadre)>=0?parseFloat(e.encuadre):50)/100,dir||0);
+    if(onda) onda(img,(parseFloat(e.encuadre)>=0?parseFloat(e.encuadre):50)/100);
     const etiquetas=el('ul',{className:'etiquetas'});
     String(e.servicios||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>etiquetas.append(el('li',{textContent:x[0].toUpperCase()+x.slice(1)})));
     $('area-ficha').replaceChildren(el('h3',{textContent:e.titulo}),el('p',{className:'texto',textContent:e.texto}),etiquetas);
-    // el texto entra de lado, en cascada
-    if(dir) [...$('area-ficha').children].forEach((x,j)=>x.animate&&x.animate([{opacity:0,transform:'translateX('+dir*36+'px)'},{opacity:1,transform:'none'}],{duration:700,delay:120+j*110,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}));
-    // avanza solo cada 10 segundos (no mientras el mouse está sobre la foto)
-    clearTimeout(reloj); reloj=setTimeout(function sigue(){ if(pant.matches(':hover')) reloj=setTimeout(sigue,3000); else ver(k+1,1) },10000);
+    if(fantasma){
+      $('area-pista').append(fantasma);
+      // el canvas copiado se dibuja una vez insertado; las dos hojas se mueven juntas
+      const op={duration:900,easing:'cubic-bezier(.76,0,.24,1)'}, d=dir<0?-1:1;
+      hoja.animate([{transform:'translateX('+d*100+'%)'},{transform:'none'}],op);
+      fantasma.animate([{transform:'none'},{transform:'translateX('+(-d*100)+'%)'}],{...op,fill:'forwards'}).onfinish=()=>fantasma.remove();
+    }
   };
   $('area-sig').onclick=()=>ver(k+1,1); $('area-ant').onclick=()=>ver(k-1,-1);
   caja.addEventListener('keydown',v=>{if(v.key==='ArrowRight')ver(k+1,1);if(v.key==='ArrowLeft')ver(k-1,-1)});
@@ -1792,6 +1838,18 @@ if(!trabajos.length) $('catalogo').remove();
     a.onclick=e=>{e.preventDefault();track('Creacion abierta',{proyecto:p.titulo});window.abrirProyecto(p)};
     $('lista-creaciones').append(el('article',{className:'creacion'},a));
   });
+}
+// Ficción: afiches que se abren al pasar el puntero (para sumar o quitar, edita esta lista)
+{ const AFICHES=['Mundo Mágico','Justicia Divina','Psicofonia','El Chuncho'], destino=$('d-ficcion');
+  const links=[...document.querySelectorAll('#lista-creaciones .creacion-link')], fila=el('div',{className:'afiches'});
+  AFICHES.forEach(t=>{
+    const a=links.find(x=>x.querySelector('h3').textContent===t), img=a&&a.querySelector('.marco img'); if(!img) return;
+    const c=img.cloneNode(); c.alt='Afiche de '+t;
+    const b=el('a',{href:a.getAttribute('href')},c,el('span',{textContent:t}));
+    b.onclick=e=>{e.preventDefault();a.click()};
+    fila.append(b);
+  });
+  if(destino&&fila.children.length) destino.append(fila);
 }
 // Cinta de clientes en movimiento
 const clientes=C.aliados.filter(a=>a.logo||a.nombre||guias);
