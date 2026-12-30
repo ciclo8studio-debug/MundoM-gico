@@ -284,18 +284,22 @@ window.CONTENIDO = {
   // ━━━ CÓMO TRABAJAMOS (una ficha por etapa) ━━━━━━━━━━━━━━━━━━━━━
   proceso: [
     { titulo: { es: "Desarrollo", en: "Development" },
+      fotos: ["portada:2", "portada:1", "show"],   // arriba, derecha, abajo
       foco: { es: "La historia", en: "The story" }, participan: { es: "Dirección, guion e investigación", en: "Direction, writing and research" }, resultado: { es: "Idea, tratamiento y guion", en: "Concept, treatment and script" },
       texto: { es: "Todo parte por escuchar. Conversamos la idea, entendemos qué quieres contar y a quién, investigamos el mundo de la historia y escribimos versiones hasta que se sostiene sola. Aquí se definen el formato, el tono y la mirada del proyecto.", en: "It all starts with listening. We talk through the idea, understand what you want to tell and to whom, research the world of the story and write drafts until it stands on its own. This is where format, tone and point of view are defined." },
       frase: { es: "Antes de filmar, hay que saber qué estamos contando.", en: "Before shooting, we need to know what we are telling." } },
     { titulo: { es: "Preproducción", en: "Pre-production" },
+      fotos: ["parque", "justicia", "chuncho"],   // arriba, derecha, abajo
       foco: { es: "El plan", en: "The plan" }, participan: { es: "Producción, dirección y arte", en: "Production, direction and art" }, resultado: { es: "Plan de rodaje y presupuesto", en: "Shooting plan and budget" },
       texto: { es: "Convertimos el guion en un plan. Armamos el equipo, buscamos locaciones y elenco, diseñamos la propuesta visual y sonora, y ordenamos calendario y presupuesto para que todos sepan qué se hará, cuándo y con qué.", en: "We turn the script into a plan. We put the team together, scout locations and cast, design the look and sound, and organise the schedule and budget so everyone knows what will be done, when and with what." },
       frase: { es: "Un buen rodaje se prepara mucho antes de encender la cámara.", en: "A good shoot is prepared long before the camera rolls." } },
     { titulo: { es: "Rodaje", en: "Production" },
+      fotos: ["portada:2", "portada:0", "nosotros"],   // arriba, derecha, abajo
       foco: { es: "La imagen", en: "The image" }, participan: { es: "Equipo a la medida del proyecto", en: "A crew sized for the project" }, resultado: { es: "Material filmado y sonido", en: "Footage and sound" },
       texto: { es: "Filmamos con un equipo del tamaño que cada historia necesita. Cuidamos la dirección, la fotografía, el arte y el sonido directo, y revisamos el material durante la jornada, con espacio para lo que solo aparece en el set.", en: "We shoot with a crew as big as each story needs. We look after direction, cinematography, art and location sound, and review footage during the day, leaving room for what only shows up on set." },
       frase: { es: "El plan nos ordena; el set siempre trae algo más.", en: "The plan keeps us on track; the set always brings something more." } },
     { titulo: { es: "Postproducción", en: "Post-production" },
+      fotos: ["parque", "portada:1", "area:1"],   // arriba, derecha, abajo
       foco: { es: "La pieza final", en: "The final piece" }, participan: { es: "Montaje, color y sonido", en: "Editing, colour and sound" }, resultado: { es: "Entregas para cada pantalla", en: "Deliveries for every screen" },
       texto: { es: "En el montaje la historia se escribe por última vez. Editamos, corregimos color, diseñamos el sonido y la música, sumamos gráficas y subtítulos, revisamos contigo y entregamos versiones listas para cine, televisión, plataformas o redes.", en: "In the edit the story is written one last time. We cut, grade, design sound and music, add graphics and subtitles, review it with you and deliver versions ready for cinema, TV, platforms or social media." },
       frase: { es: "La historia termina de encontrarse en la sala de montaje.", en: "The story finally finds itself in the edit room." } }
@@ -471,24 +475,35 @@ nav ul a:hover::after,nav ul a[aria-current]::after{transform:none}
 section{padding:var(--air) var(--pad)}
 .oscuro{background:var(--black);color:var(--cream)}
 .amarillo{background:var(--yellow);color:var(--black)}
-.ruta-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative;padding-bottom:18px}
-.ruta-tabs::before,.ruta-tabs::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ddd}
-.ruta-tabs::after{background:#b8943f;transform-origin:left;transform:scaleX(var(--avance,.25));transition:transform .5s}
-.ruta-tabs button{text-align:left;background:#f2f2f0;color:#0a0a0a;border:1px solid #d8d8d4;border-radius:10px;padding:18px 20px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;transition:background .3s,color .3s,transform .3s}
-.ruta-tabs button:hover{transform:translateY(-3px)}
-.ruta-tabs button span{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
-.ruta-tabs button b{font:600 clamp(1.05rem,1.7vw,1.6rem)/1.15 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
-.ruta-tabs button[aria-selected=true]{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
-.ruta-panel{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:clamp(28px,4vw,64px);background:#f2f2f0;border-radius:14px;padding:clamp(24px,4vw,56px)}
-.ruta-datos div{padding:14px 0;border-bottom:1px solid #d8d8d4}
-.ruta-datos dt{font:500 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#666}
-.ruta-datos dd{margin:6px 0 0;font-weight:600}
-.ruta-cuerpo h3{font:700 clamp(2rem,4vw,3.6rem)/1.05 var(--display);text-transform:uppercase;margin:0 0 18px;overflow-wrap:anywhere}
-.ruta-cuerpo p{font-size:clamp(1.05rem,1.4vw,1.3rem);line-height:1.65;max-width:62ch}
-.ruta-cuerpo blockquote{margin:28px 0 0;padding:4px 0 4px 20px;border-left:3px solid #b8943f;font-style:italic;color:#444;font-size:1.1rem}
-.ruta-sig{margin-top:30px;background:none;border:0;border-bottom:2px solid currentColor;padding:4px 0;font:700 1rem var(--body);color:inherit;cursor:pointer}
-@media(max-width:800px){.ruta-tabs{grid-template-columns:1fr 1fr}.ruta-panel{grid-template-columns:minmax(0,1fr)}.ruta-datos{order:2}}
-@media(max-width:500px){.ruta-tabs{gap:10px}.ruta-tabs button{padding:14px 10px}.ruta-tabs button b{font-size:.92rem}}
+#proceso{padding-right:0;overflow:hidden}
+.ruta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:clamp(16px,3vw,48px)}
+.ruta-texto{position:relative;padding-left:clamp(18px,2.4vw,36px);min-width:0}
+.ruta-texto::before{content:"";position:absolute;left:0;top:30%;bottom:4%;width:2px;background:#4a4d3f}
+.ruta-num{position:absolute;left:clamp(8px,1.6vw,24px);top:-.62em;font:700 clamp(7rem,14vw,13rem)/1 var(--display);color:#ecefee;z-index:0;pointer-events:none}
+.ruta-texto h2,#ruta-panel{position:relative;z-index:1}
+#proceso .ruta-texto h2{font:600 clamp(.85rem,1.1vw,1.05rem)/1.3 var(--body);letter-spacing:.2em;margin:0 0 10px}
+#ruta-panel h3{font:700 clamp(2.4rem,4.9vw,4.8rem)/1.05 var(--display);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
+.ruta-frase{font:italic 500 clamp(1.35rem,2vw,1.9rem)/1.2 var(--sub);margin:8px 0 22px;max-width:32ch}
+.ruta-desc{font-size:1rem;line-height:1.65;color:#5e5e5e;max-width:52ch;margin:0}
+.ruta-datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:16px 0;border-block:1px solid #d8d8d4}
+.ruta-datos dt{font:500 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#666}
+.ruta-datos dd{margin:6px 0 0;font-weight:600;font-size:.9rem;line-height:1.35}
+.ruta-botones{display:flex;flex-wrap:wrap;gap:16px;margin-top:28px}
+.ruta-botones button{border:0;border-radius:99px;padding:15px 28px;background:#0a0a0a;color:#fff;font:700 .95rem var(--body);cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.18);transition:transform .25s}
+.ruta-botones button+button{background:#474a3c}
+.ruta-botones button:hover{transform:translateY(-3px)}
+.ruta-collage{position:relative;min-width:0;aspect-ratio:800/760}
+#ruta-svg{display:block;width:100%;height:100%;overflow:visible}
+#ruta-svg .x{stroke:#2b2d24;stroke-width:4.5;fill:none}
+#ruta-svg .x.blanca{stroke:#fff}
+.ruta-tabs{position:absolute;right:clamp(8px,2vw,30px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ruta-tabs button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:8px 4px;color:#fff;font:700 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-shadow:0 1px 4px #000}
+.ruta-tabs button span{opacity:0;background:rgba(10,10,10,.75);padding:5px 9px;border-radius:99px;transition:opacity .25s;pointer-events:none}
+.ruta-tabs button:hover span,.ruta-tabs button:focus-visible span,.ruta-tabs button[aria-selected=true] span{opacity:1}
+.ruta-tabs button i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 4px #000}
+.ruta-tabs button[aria-selected=true] i{background:#fff}
+@media(max-width:900px){#proceso{padding-right:clamp(18px,3vw,46px)}.ruta{grid-template-columns:minmax(0,1fr)}.ruta-collage{margin-right:calc(-1 * clamp(18px,3vw,46px))}}
+@media(max-width:500px){.ruta-datos{grid-template-columns:minmax(0,1fr);gap:10px}.ruta-tabs button span{display:none}}
 .crema{background:var(--cream);color:var(--black)}
 .cabeza{display:grid;grid-template-columns:2fr 1fr;align-items:end;gap:2rem;margin-bottom:clamp(48px,7vw,104px);padding-bottom:28px;border-bottom:1px solid var(--line)}
 .cabeza p{font:500 1.35rem/1.3 var(--sub);max-width:28ch;justify-self:end}
@@ -1297,8 +1312,17 @@ div.pista.agarra,div.pista.agarra a{cursor:grabbing}
      CÓMO TRABAJAMOS · los pasos están aquí en el HTML
      ====================================================================== -->
 <section class="amarillo" id="proceso">
-  <div class="cabeza"><h2>Cómo trabajamos</h2></div>
-  <div class="ruta" id="ruta"><div class="ruta-tabs" id="ruta-tabs" role="tablist"></div><div class="ruta-panel" id="ruta-panel" role="tabpanel"></div></div>
+  <div class="ruta" id="ruta">
+    <div class="ruta-texto">
+      <span class="ruta-num" id="ruta-num" aria-hidden="true">01</span>
+      <h2>Cómo trabajamos</h2>
+      <div id="ruta-panel" role="tabpanel"></div>
+    </div>
+    <div class="ruta-collage">
+      <svg id="ruta-svg" viewBox="0 0 800 760" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"></svg>
+      <div class="ruta-tabs" id="ruta-tabs" role="tablist" aria-orientation="vertical"></div>
+    </div>
+  </div>
 </section>
 
 <!-- ======================================================================
@@ -1544,25 +1568,53 @@ function sello(nombre){
   li.querySelector('span').textContent=nombre;
   return li;
 }
-// Cómo trabajamos: etapas seleccionables con su ficha
-{ const E=C.proceso||[], tabs=$('ruta-tabs'), panel=$('ruta-panel'), en=window.LANG==='en';
-  const L=en?['Stage','Focus','Who is involved','Outcome','Next stage','Start again']:['Etapa','Foco','Participan','Resultado','Siguiente etapa','Volver al inicio'];
+// Cómo trabajamos: texto de la etapa a la izquierda y collage de tres fotos en X a la derecha
+{ const E=C.proceso||[], tabs=$('ruta-tabs'), panel=$('ruta-panel'), svg=$('ruta-svg'), en=window.LANG==='en';
+  const L=en?['Stage','Focus','Who is involved','Outcome','Next stage','Start again','Let\'s talk']:['Etapa','Foco','Participan','Resultado','Siguiente etapa','Volver al inicio','Conversemos'];
   const dos=k=>String(k+1).padStart(2,'0');
+  // "portada:2" = foto 2 de la portada · "nosotros" = foto de Nosotros · "show", "parque"… = FOTOS · o una ruta: "fotos/rodaje.jpg"
+  const foto=n=>!n?'':n.startsWith('area:')?((C.areas||[])[+n.slice(5)]||{}).imagen||'':n.startsWith('portada:')?(C.heroFotos||[])[+n.slice(8)]||'':n==='nosotros'?(C.nosotros||{}).foto||'':FOTOS[n]||n;
+  const nodo=(t,a)=>{const x=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)x.setAttribute(k,a[k]);return x};
+  // polígono con esquinas redondeadas
+  const forma=(P,r)=>P.map((p,i)=>{
+    const hacia=q=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),t=Math.min(r,d/2)/d;return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]};
+    const a=hacia(P[(i+P.length-1)%P.length]), b=hacia(P[(i+1)%P.length]);
+    return (i?'L':'M')+a+'Q'+p+' '+b}).join('')+'Z';
+  // piezas: arriba, derecha, abajo (puntos y caja de la foto)
+  const piezas=[
+    {p:[[64,0],[776,0],[420,356]],c:[64,0,712,356]},
+    {p:[[800,24],[800,736],[444,380]],c:[444,24,356,712]},
+    {p:[[420,404],[776,760],[64,760]],c:[64,404,712,356]}];
+  const imagenes=piezas.map((z,i)=>{
+    const clip=nodo('clipPath',{id:'ruta-c'+i}); clip.append(nodo('path',{d:forma(z.p,60)}));
+    const g=nodo('g',{'clip-path':'url(#ruta-c'+i+')'}), [x,y,width,height]=z.c;
+    const img=nodo('image',{x,y,width,height,preserveAspectRatio:'xMidYMid slice'});
+    g.append(nodo('rect',{x,y,width,height,fill:'#2b2d24'}),img); svg.append(clip,g); return img;
+  });
+  // triángulo pequeño a la izquierda y cruces decorativas
+  svg.append(nodo('path',{d:forma([[0,268],[112,380],[0,492]],30),fill:'#2b2d24'}));
+  [[420,104,7,1],[398,380,0,0],[212,300,13,0],[300,205,6,0],[190,500,7,0],[655,380,12,1],[608,610,6,1],[120,640,8,0],[758,120,0,0]].forEach(([x,y,t,b])=>{
+    if(t) svg.append(nodo('path',{d:`M${x-t},${y-t}l${2*t},${2*t}m0,${-2*t}l${-2*t},${2*t}`,class:b?'x blanca':'x'}));
+  });
   const ver=k=>{
     const e=E[k];
     [...tabs.children].forEach((b,j)=>{b.setAttribute('aria-selected',j===k);b.tabIndex=j===k?0:-1});
-    tabs.style.setProperty('--avance',(k+1)/E.length);
+    $('ruta-num').textContent=dos(k);
+    imagenes.forEach((img,i)=>{img.setAttribute('href',foto((e.fotos||[])[i]));
+      if(!calma&&img.animate) img.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'})});
     const datos=el('dl',{className:'ruta-datos'});
-    [[L[0],dos(k)+' / '+dos(E.length-1)],[L[1],e.foco],[L[2],e.participan],[L[3],e.resultado]].forEach(([a,b])=>datos.append(el('div',{},el('dt',{textContent:a}),el('dd',{textContent:b}))));
-    const sig=el('button',{type:'button',className:'ruta-sig',textContent:(k<E.length-1?L[4]:L[5])+' →'});
+    [[L[1],e.foco],[L[2],e.participan],[L[3],e.resultado]].forEach(([a,b])=>datos.append(el('div',{},el('dt',{textContent:a}),el('dd',{textContent:b}))));
+    const sig=el('button',{type:'button',textContent:(k<E.length-1?L[4]:L[5])+' →'});
     sig.onclick=()=>ver((k+1)%E.length);
-    panel.replaceChildren(datos,el('div',{className:'ruta-cuerpo'},el('h3',{textContent:e.titulo}),el('p',{textContent:e.texto}),el('blockquote',{textContent:'“'+e.frase+'”'}),sig));
+    const hablar=el('button',{type:'button',textContent:L[6]});
+    hablar.onclick=()=>$('contacto').scrollIntoView({behavior:'smooth'});
+    panel.replaceChildren(el('h3',{textContent:e.titulo}),el('p',{className:'ruta-frase',textContent:e.frase}),el('p',{className:'ruta-desc',textContent:e.texto}),datos,el('div',{className:'ruta-botones'},sig,hablar));
     if(!calma&&panel.animate) panel.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'});
   };
   E.forEach((e,k)=>{
-    const b=el('button',{type:'button'},el('span',{textContent:L[0]+' '+dos(k)}),el('b',{textContent:e.titulo}));
-    b.setAttribute('role','tab'); b.onclick=()=>ver(k);
-    b.onkeydown=ev=>{const d=ev.key==='ArrowRight'?1:ev.key==='ArrowLeft'?-1:0; if(d){const j=(k+d+E.length)%E.length;ver(j);tabs.children[j].focus()}};
+    const b=el('button',{type:'button'},el('span',{textContent:e.titulo}),el('i',{}));
+    b.setAttribute('role','tab'); b.setAttribute('aria-label',L[0]+' '+dos(k)+': '+e.titulo); b.onclick=()=>ver(k);
+    b.onkeydown=ev=>{const d=/ArrowRight|ArrowDown/.test(ev.key)?1:/ArrowLeft|ArrowUp/.test(ev.key)?-1:0; if(d){ev.preventDefault();const j=(k+d+E.length)%E.length;ver(j);tabs.children[j].focus()}};
     tabs.append(b);
   });
   if(E.length) ver(0); else $('proceso').remove();
