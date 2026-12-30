@@ -157,7 +157,9 @@ window.CONTENIDO = {
     titulo: "Desarrollo y producción original",
     bajada: "Ficción · Documental · Microseries y contenido digital · Videoclip.",
     items: [
-      { id: "ficcion", titulo: "Ficción", foto: "", texto: [
+      { id: "ficcion", titulo: "Ficción", foto: "",
+        video: "1232524614",   // número del video en Vimeo (provisorio: es el reel). "" = sin video
+        texto: [
         "Desarrollamos y producimos historias de ficción con identidad propia, personajes memorables y miradas particulares sobre el mundo que nos rodea. Nos interesan las narrativas originales, capaces de explorar distintos géneros y universos, conectando con las audiencias desde lo emocional y lo cinematográfico.",
         "Actualmente desarrollamos largometrajes y series en distintas etapas, participando en laboratorios, mercados y espacios de industria nacionales e internacionales." ] },
       { id: "documental", titulo: "Documental", foto: "", texto: [
@@ -1139,6 +1141,7 @@ div.pista.agarra,div.pista.agarra a{cursor:grabbing}
 .cuadros b{display:block;padding:20px clamp(14px,1.6vw,24px) 0;font-size:clamp(1.15rem,1.4vw,1.4rem);color:#222}
 /* NOSOTROS: texto a lo ancho y foto debajo */
 #nosotros .nos-grid{grid-template-columns:minmax(0,1fr);gap:clamp(32px,4vw,56px)}
+@media(min-width:901px){#nosotros .nos-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}}
 #nosotros .nos-texto p{font:500 clamp(1.15rem,1.55vw,1.55rem)/1.4 var(--sub);max-width:105ch;margin:0;opacity:1;white-space:pre-line}
 #nosotros .nos-texto p+p{margin-top:1em}
 #apoyos.apoyos{background:#0a0a0a;color:#f2f2f2}
@@ -1147,6 +1150,13 @@ div.pista.agarra,div.pista.agarra a{cursor:grabbing}
 #clientes{padding-block:14px!important;min-height:0!important}
 #clientes .rotulo{padding-bottom:4px!important;margin:0!important}
 #clientes .pista,#clientes .pista>div,#clientes .mitad{padding-block:0!important;margin-block:0!important}
+#inicio h1.ajustado{width:max-content!important;max-width:none!important;white-space:nowrap;padding-inline:0!important;margin-right:0!important;letter-spacing:0}
+#inicio h1.ajustado span{display:inline!important}
+/* FORMATOS con video */
+#formatos .cine{aspect-ratio:16/9;background:#000}
+#formatos .cine iframe{display:block;width:100%;height:100%;border:0}
+@media(min-width:901px){#formatos .detalle.video{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4vw,72px);align-items:start}}
+@media(max-width:900px){#formatos .detalle.video{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 </head>
@@ -1611,11 +1621,16 @@ else{
   for(let k=0;k<3;k++) FORMATOS.forEach(f=>$('cinta').append(el('span',{textContent:f.titulo})));
   FORMATOS.forEach((f,n)=>{
     const tx=[].concat(f.texto||[]), pf=f.foto?marco(foto(f.foto,f.titulo,'Foto de '+f.titulo.toLowerCase(),'Horizontal, 1600 × 1000')):null;
-    const d=el('div',{className:'detalle'+(pf?'':' uno'),id:'d-'+f.id},...tx.map(t=>el('p',{textContent:t})),...(pf?[pf]:[]));
+    const d=el('div',{className:'detalle'+(f.video?' video':pf?'':' uno'),id:'d-'+f.id},...tx.map(t=>el('p',{textContent:t})),...(pf?[pf]:[]));
+    let cine=null;
+    if(f.video){   // texto a la izquierda y video a la derecha
+      cine=el('iframe',{src:'https://player.vimeo.com/video/'+f.video,title:'Video de '+f.titulo,loading:'lazy',allow:'fullscreen; picture-in-picture',allowFullscreen:true});
+      d.replaceChildren(el('div',{},...d.children),el('div',{className:'cine'},cine));
+    }
     const b=el('button',{type:'button'},el('span',{},el('small',{textContent:String(n+1).padStart(2,'0')}),f.titulo),el('b',{textContent:'+',ariaHidden:'true'}));
     b.setAttribute('aria-controls',d.id); b.setAttribute('aria-expanded','false');
     const caja=el('div',{className:'formato'},el('h3',{},b),d);
-    b.onclick=()=>b.setAttribute('aria-expanded',caja.classList.toggle('abierta'));
+    b.onclick=()=>{ const abierta=caja.classList.toggle('abierta'); b.setAttribute('aria-expanded',abierta); if(!abierta&&cine) cine.src=cine.src; };  // al cerrar, el video se detiene
     $('lista-formatos').append(caja);
   });
 }
@@ -2288,6 +2303,23 @@ window.PAGINAS_IMG={
 // «Imaginario Colectivo» en negrita al comienzo de su párrafo
 document.querySelectorAll('#nos-texto p').forEach(p=>{const m='Imaginario Colectivo';
   if(p.textContent.startsWith(m)){const b=document.createElement('strong');b.textContent=m;p.replaceChildren(b,p.textContent.slice(m.length))}});
+</script>
+<script>
+// La frase de la portada mide lo mismo de ancho que la palabra IMAGINARIO
+(()=>{
+  const h1=document.querySelector('#inicio h1'), palabra=document.querySelector('#inicio .marca-hero text');
+  if(!h1||!palabra) return;
+  const ajustar=()=>{
+    h1.removeAttribute('style'); h1.classList.remove('ajustado');
+    if(innerWidth<700) return;                      // en celular queda en varias líneas, para que se lea
+    h1.classList.add('ajustado'); h1.style.setProperty('font-size','40px','important');
+    const meta=palabra.getBoundingClientRect().width, ancho=h1.getBoundingClientRect().width;
+    if(meta&&ancho) h1.style.setProperty('font-size',(40*meta/ancho)+'px','important');
+  };
+  addEventListener('resize',ajustar); addEventListener('load',ajustar);
+  if(document.fonts) document.fonts.ready.then(ajustar);
+  ajustar();
+})();
 </script>
 </body>
 </html>
