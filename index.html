@@ -1620,51 +1620,62 @@ function sello(nombre){
 
 }
 
-// Áreas (Realizamos): carrusel con onda que recorre la foto de arriba hacia abajo (foto = posición en heroFotos, desde 0)
+// Áreas (Realizamos): carrusel con barrido horizontal (foto = posición en heroFotos, desde 0)
 { const A=C.areas||[], caja=$('areas'), pant=$('area-pantalla'); let k=0, reloj;
-  // Onda dibujada por franjas sobre un canvas 2D. Al pasar el mouse se activa siempre;
-  // el cambio de foto animado respeta la opción "menos animaciones" del equipo.
+  // Barrido horizontal sobre un canvas 2D: con el mouse encima, una franja con estelas cruza la foto
+  // de izquierda a derecha. El cambio de foto se desliza de lado (automático y con NEXT / PREV).
   const onda=(()=>{
     const cv=document.createElement('canvas'), c=cv.getContext('2d'); if(!c) return null;
-    let nueva=null, vieja=null, m=1, f=0, sobre=false, raf=0, antes=0, t=0, turno=0;
-    // recorte cuadrado de la foto, igual que "cover"
-    const cuadro=o=>{const n=cv.width, q=document.createElement('canvas'); q.width=q.height=n;
-      const l=Math.min(o.img.naturalWidth,o.img.naturalHeight);
-      q.getContext('2d').drawImage(o.img,(o.img.naturalWidth-l)*o.x,(o.img.naturalHeight-l)*.5,l,l,0,0,n,n); return q};
+    const capa=document.createElement('canvas'), k2=capa.getContext('2d');
+    let nueva=null, vieja=null, m=1, lado=1, f=0, sobre=false, raf=0, antes=0, t=0, turno=0;
+    const lienzo=n=>{const q=document.createElement('canvas'); q.width=q.height=n; return q};
+    const azar=i=>{const v=Math.sin(i*91.7)*43758.5453; return v-Math.floor(v)};
+    // prepara la foto (recorte cuadrado) y su versión con estelas, una sola vez
+    const preparar=o=>{const n=cv.width, l=Math.min(o.img.naturalWidth,o.img.naturalHeight);
+      o.q=lienzo(n); o.q.getContext('2d').drawImage(o.img,(o.img.naturalWidth-l)*o.x,(o.img.naturalHeight-l)*.5,l,l,0,0,n,n);
+      o.s=lienzo(n); const x=o.s.getContext('2d'); x.drawImage(o.q,0,0);
+      for(let y=0,i=0;y<n;i++){ const h=2+Math.round(azar(i)*n*.012), largo=n*(.04+.14*azar(i+7));
+        for(let j=1;j<=5;j++){ x.globalAlpha=.5-j*.07; x.drawImage(o.q,0,y,n,h,largo*j/5,y,n,h); }
+        if(azar(i+3)>.72){ x.globalCompositeOperation='screen'; x.globalAlpha=.22; x.fillStyle='#dfe6e2'; x.fillRect(0,y,n,Math.max(1,h*.4)); x.globalCompositeOperation='source-over'; }
+        y+=h; }
+      return o};
     const medir=()=>{const n=Math.min(900,Math.round(pant.clientWidth*Math.min(2,devicePixelRatio||1)))||600;
-      if(cv.width!==n){cv.width=cv.height=n; [nueva,vieja].forEach(o=>{if(o)o.q=cuadro(o)})}};
+      if(cv.width!==n){cv.width=cv.height=capa.width=capa.height=n; [nueva,vieja].forEach(o=>{if(o)preparar(o)})}};
     const dibuja=ahora=>{
       raf=0; const dt=Math.min(.05,antes?(ahora-antes)/1000:.016); antes=ahora;
-      t+=dt; m=Math.min(1,m+dt/.9); f+=((sobre?1:0)-f)*Math.min(1,dt*7); if(!sobre&&f<.01) f=0;
-      const n=cv.width, frente=m*1.4-.2, centro=(t*.6)%1.5-.25, alto=Math.max(2,Math.round(n/220));
-      c.globalCompositeOperation='source-over'; c.globalAlpha=1; c.drawImage(nueva.q,0,0);
-      for(let y=0;y<n;y+=alto){
-        const v=y/n, q=(m<1&&v>frente&&vieja?vieja:nueva).q;
-        const g=Math.exp(-Math.pow(v-centro,2)/.009)*f;                    // banda que baja con el mouse encima
-        const h=m<1?Math.exp(-Math.pow(v-frente,2)/.012):0;                // frente al cambiar de foto
-        if(g<.01&&h<.01&&f<.01&&q===nueva.q) continue;
-        const x=n*(g*(.05*Math.sin(v*55-t*10)+.02*Math.sin(v*240))+f*.006*Math.sin(v*18-t*6)+h*.09*Math.sin(v*50+m*14));
-        const b=n*.1, pinta=dx=>c.drawImage(q,0,y,n,Math.min(alto,n-y),dx-b,y,n+2*b,Math.min(alto,n-y));
-        c.globalAlpha=1; pinta(x);
-        const estela=Math.max(g,h); if(estela>.05){ c.globalAlpha=.35*estela; pinta(x+n*.045*estela); pinta(x-n*.045*estela); }
-        // brillo y rayas horizontales: hacen visible la onda también en fotos oscuras
-        const raya=Math.pow(Math.abs(Math.sin(v*190+Math.sin(v*37)*3)),14);
-        c.globalCompositeOperation='screen'; c.globalAlpha=Math.min(1,estela*(.1+.3*raya)); c.fillStyle='#dfe6e2';
-        c.fillRect(0,y,n,alto); c.globalCompositeOperation='source-over';
-      }
+      t+=dt; m=Math.min(1,m+dt/1.1); f+=((sobre?1:0)-f)*Math.min(1,dt*7); if(!sobre&&f<.01) f=0;
+      const n=cv.width;
       c.globalAlpha=1;
+      if(m<1&&vieja){   // cambio: las dos fotos se deslizan de lado con estelas
+        const p=m<.5?4*m*m*m:1-Math.pow(-2*m+2,3)/2, a=-lado*n*p, b=lado*n*(1-p), e=Math.sin(Math.PI*m);
+        c.drawImage(vieja.q,a,0); c.drawImage(nueva.q,b,0);
+        c.globalAlpha=e; c.drawImage(vieja.s,a,0); c.drawImage(nueva.s,b,0); c.globalAlpha=1;
+      } else {
+        const z=n*.03*f, dx=Math.sin(t*2.2)*n*.012*f;
+        c.drawImage(nueva.q,dx-z,-z,n+2*z,n+2*z);
+        if(f){   // franja que viaja de izquierda a derecha
+          const centro=((t*.55)%1.6-.3)*n, ancho=n*.3;
+          k2.globalCompositeOperation='source-over'; k2.clearRect(0,0,n,n);
+          k2.drawImage(nueva.s,dx-z+Math.sin(t*11)*n*.008,-z,n+2*z,n+2*z);
+          k2.globalCompositeOperation='screen'; k2.fillStyle='rgba(223,230,226,.13)'; k2.fillRect(0,0,n,n);
+          const g=k2.createLinearGradient(centro-ancho,0,centro+ancho*.6,0);
+          g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.65,'#000'); g.addColorStop(1,'rgba(0,0,0,0)');
+          k2.globalCompositeOperation='destination-in'; k2.fillStyle=g; k2.fillRect(0,0,n,n);
+          c.globalAlpha=f; c.drawImage(capa,0,0); c.globalAlpha=1;
+        }
+      }
       if(sobre||f||m<1) pide(); else antes=0;
     };
     const pide=()=>{if(!raf&&nueva) raf=requestAnimationFrame(dibuja)};
-    const entra=()=>{if(!sobre){sobre=true;t=.45;pide()}};
+    const entra=()=>{if(!sobre){sobre=true;t=.5;pide()}};
     ['pointerenter','pointermove','pointerdown'].forEach(n=>pant.addEventListener(n,entra));
     ['pointerleave','pointercancel'].forEach(n=>pant.addEventListener(n,()=>{sobre=false;pide()}));
     addEventListener('resize',()=>{if(nueva){medir();pide()}});
-    return (url,x,animar)=>{
+    return (url,x,dir)=>{
       const yo=++turno, img=new Image();
       img.onload=()=>{ if(yo!==turno) return;
-        medir(); const sig={img,x}; sig.q=cuadro(sig);
-        vieja=nueva; nueva=sig; m=animar&&vieja&&!calma?0:1;
+        medir(); const sig=preparar({img,x});
+        vieja=nueva; nueva=sig; lado=dir<0?-1:1; m=dir&&vieja?0:1;
         if(!cv.isConnected) pant.append(cv); pide();
       };
       img.onerror=()=>cv.remove(); img.src=url;
@@ -1675,12 +1686,12 @@ function sello(nombre){
     const capa=el('div',{className:'capa'}); capa.setAttribute('role','img'); capa.setAttribute('aria-label',e.titulo);
     capa.style.cssText='background:#1a1a1a url("'+url+'") '+(e.encuadre||'center')+'/cover';
     pant.querySelectorAll('.capa').forEach(c=>c.remove()); pant.prepend(capa);
-    if(onda) onda(url,(parseFloat(e.encuadre)>=0?parseFloat(e.encuadre):50)/100,!!dir);
+    if(onda) onda(url,(parseFloat(e.encuadre)>=0?parseFloat(e.encuadre):50)/100,dir||0);
     const etiquetas=el('ul',{className:'etiquetas'});
     String(e.servicios||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>etiquetas.append(el('li',{textContent:x[0].toUpperCase()+x.slice(1)})));
     $('area-ficha').replaceChildren(el('h3',{textContent:e.titulo}),el('p',{className:'texto',textContent:e.texto}),etiquetas);
-    // el texto sube en cascada
-    if(dir&&!calma) [...$('area-ficha').children].forEach((x,j)=>x.animate&&x.animate([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'none'}],{duration:700,delay:120+j*110,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}));
+    // el texto entra de lado, en cascada
+    if(dir) [...$('area-ficha').children].forEach((x,j)=>x.animate&&x.animate([{opacity:0,transform:'translateX('+dir*36+'px)'},{opacity:1,transform:'none'}],{duration:700,delay:120+j*110,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}));
     // avanza solo cada 10 segundos (no mientras el mouse está sobre la foto)
     clearTimeout(reloj); reloj=setTimeout(function sigue(){ if(pant.matches(':hover')) reloj=setTimeout(sigue,3000); else ver(k+1,1) },10000);
   };
